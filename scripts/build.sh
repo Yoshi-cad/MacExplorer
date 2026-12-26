@@ -8,6 +8,7 @@ swift build -c release --arch arm64 --product MacExplorer
 BIN=$(swift build -c release --arch arm64 --show-bin-path)/MacExplorer
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/"
+strip -S -x "$APP/Contents/MacOS/MacExplorer"   # ビルドした Mac のパスを含むデバッグ情報を除く
 cp Resources/Info.plist "$APP/Contents/"
 if [ ! -f Resources/AppIcon.icns ] || [ scripts/icon.swift -nt Resources/AppIcon.icns ]; then
   swift scripts/icon.swift .build/AppIcon.iconset
