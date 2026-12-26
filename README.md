@@ -37,18 +37,50 @@ Enter で開く、F2 で名前を変える、Ctrl+X / Ctrl+V で移動する、�
 2. `MacExplorer.app` を「アプリケーション」フォルダーへドラッグします。
 3. アプリを開きます。
 
-Apple の公証を受けていないため、初回は macOS に止められることがあります。
-その場合は「システム設定 > プライバシーとセキュリティ」を開き、MacExplorer の「このまま開く」を選んでください。
+Apple の公証を受けていないため、初回は macOS に止められることがあります。そのときは次の手順で開いてください。
 
-### 最初の設定(必要な場合だけ)
+### 初回に「開けません」と出たとき
 
-どちらも「MacExplorer」メニューから設定します。
+画像は macOS 27.3 のものです。
 
-| したいこと | メニュー |
-|---|---|
-| ごみ箱や保護されたフォルダーを表示する | 「フルディスクアクセスの設定…」で MacExplorer を許可 |
-| フォルダーを Finder の代わりに MacExplorer で開く | 「既定のファイラーにする…」(同じメニューで Finder に戻せます) |
+**①** 警告の「完了」を押して閉じます。「ゴミ箱に入れる」は押さないでください。
 
+**②**「システム設定 > プライバシーとセキュリティ」を開き、下のほうにある「セキュリティ」で「このまま開く」を押します。
+
+<img src="docs/permission-first-launch.png" width="508" alt="「セキュリティ」の欄。MacExplorer.app がブロックされたという表示の横の「このまま開く」に 2 の印">
+
+**③** 確認の画面が出たら、案内に従って開きます。パスワードや Touch ID を求められることがあります。
+
+「このまま開く」が見当たらないときは、もう一度アプリを開いて警告を出してから、設定画面を確認してください。
+
+### フォルダーへのアクセスを確認されたとき
+
+デスクトップ、書類、ダウンロード、OneDrive、外付けドライブなどを初めて開くと、macOS がアクセスしてよいかを確認することがあります。
+中身を表示するには許可してください。
+
+### ごみ箱や保護されたフォルダーを表示する(必要な場合だけ)
+
+ふだんのフォルダーを使うだけなら、この設定は不要です。
+
+**①** メニューの「MacExplorer > フルディスクアクセスの設定…」を選びます。
+
+**②**「プライバシーとセキュリティ」の一覧が開いたら、「フルディスクアクセス」を選びます。
+
+<img src="docs/permission-full-disk-1.png" width="320" alt="「プライバシーとセキュリティ」の一覧。「フルディスクアクセス」に 2 の印">
+
+**③** MacExplorer.app のスイッチをオンにします。
+
+<img src="docs/permission-full-disk-2.png" width="508" alt="「フルディスクアクセス」の画面。MacExplorer.app のオンになったスイッチに 3 の印">
+
+パスワードやアプリの再起動を求められたら、画面の案内に従ってください。
+一覧に MacExplorer がないときは、「+」を押して「アプリケーション」フォルダーの MacExplorer を選びます。
+
+この許可は、保護されたフォルダーを含むすべてのファイルを扱えるようにするものです。不要になったら、同じ画面でオフにできます。
+アプリを更新したあとにごみ箱が表示されなくなったら、スイッチを一度オフにしてからオンに戻してください。
+
+### フォルダーを Finder の代わりに MacExplorer で開く(必要な場合だけ)
+
+メニューの「MacExplorer > 既定のファイラーにする…」を選びます。同じメニューで Finder に戻せます。
 既定のファイラーにしても、デスクトップの表示は引き続き Finder が受け持ちます。
 
 ## ショートカット キー
@@ -151,10 +183,34 @@ Press Enter to open, F2 to rename, and Ctrl+X / Ctrl+V to move files.
 3. Open the app.
 
 The app is not notarized by Apple, so macOS may block it the first time.
-If so, go to System Settings > Privacy & Security and choose "Open Anyway" for MacExplorer.
 
-To show the Trash and protected folders, allow MacExplorer under Full Disk Access in the same settings page.
-To open folders in MacExplorer instead of Finder, choose 「既定のファイラーにする…」 (Make default file manager) from the MacExplorer menu. The same item switches back to Finder.
+#### If macOS blocks the app
+
+The images show macOS 27.3 in Japanese.
+
+1. Close the warning with "Done". Do not choose "Move to Trash".
+2. Go to System Settings > Privacy & Security, scroll down to Security, and click "Open Anyway" (「このまま開く」).
+3. Follow the confirmation on screen. macOS may ask for your password or Touch ID.
+
+<img src="docs/permission-first-launch.png" width="508" alt="Step 2: the Open Anyway button in the Security section">
+
+macOS may also ask for access when you first open the Desktop, Documents, Downloads, a cloud drive or an external drive. Allow it to see the contents.
+
+#### Showing the Trash and protected folders (optional)
+
+1. Choose 「フルディスクアクセスの設定…」 (Full Disk Access settings) from the MacExplorer menu.
+2. Select Full Disk Access in the list.
+3. Turn on MacExplorer.app. If it is not listed, click "+" and choose it from the Applications folder.
+
+<img src="docs/permission-full-disk-1.png" width="320" alt="Step 2: Full Disk Access in the Privacy & Security list">
+
+<img src="docs/permission-full-disk-2.png" width="508" alt="Step 3: the switch for MacExplorer.app">
+
+This lets the app work with all files, including protected ones. You can turn it off on the same page.
+
+#### Opening folders in MacExplorer instead of Finder (optional)
+
+Choose 「既定のファイラーにする…」 (Make default file manager) from the MacExplorer menu. The same item switches back to Finder.
 
 ### Keyboard shortcuts
 
