@@ -13,12 +13,11 @@ Enter で開く、F2 で名前を変える、Ctrl+X / Ctrl+V で移動する、�
 
 ![詳細表示の画面。左にクイック アクセスとクラウド ドライブのツリー、右にファイルの一覧](docs/screenshot-details.png)
 
-<details>
-<summary>大アイコン表示の画面</summary>
+| 「PC」画面 | 大アイコン | ダークモード |
+|---|---|---|
+| [![「PC」画面。フォルダー、クラウド ドライブ、ドライブの空き容量が並ぶ](docs/screenshot-pc.png)](docs/screenshot-pc.png) | [![大アイコン表示の画面。画像の縮小表示が並ぶ](docs/screenshot-icons.png)](docs/screenshot-icons.png) | [![ダークモードの詳細表示](docs/screenshot-dark.png)](docs/screenshot-dark.png) |
 
-![大アイコン表示の画面。画像の縮小表示が並ぶ](docs/screenshot-icons.png)
-
-</details>
+画像をクリックすると拡大できます。
 
 ## 主な機能
 
@@ -29,6 +28,7 @@ Enter で開く、F2 で名前を変える、Ctrl+X / Ctrl+V で移動する、�
 - **コピーと移動:** 進行状況を表示し、同じ名前があるときは置き換え・スキップ・両方保持を選べます
 - **元に戻す:** コピー、移動、名前の変更、ごみ箱への移動などを取り消せます
 - **ZIP:** 圧縮と展開ができ、日本語のファイル名にも対応しています
+- **ダークモード:** macOS の外観設定に合わせて切り替わります
 - **そのほか:** タブ、検索、プレビュー、クイックルック、プロパティ、ネットワーク ドライブへの接続
 
 ## インストール
@@ -126,7 +126,11 @@ Press Enter to open, F2 to rename, and Ctrl+X / Ctrl+V to move files.
 - **Requirements:** Apple Silicon Mac, macOS 13 or later
 - **App language:** Japanese only
 
-![Large icons view with the folder tree on the left and image thumbnails on the right](docs/screenshot-icons.png)
+![Details view with Quick Access and cloud drives on the left and files on the right](docs/screenshot-details.png)
+
+| "PC" view | Large icons | Dark mode |
+|---|---|---|
+| [!["PC" view with folders, cloud drives and disk space](docs/screenshot-pc.png)](docs/screenshot-pc.png) | [![Large icons view with image thumbnails](docs/screenshot-icons.png)](docs/screenshot-icons.png) | [![Details view in dark mode](docs/screenshot-dark.png)](docs/screenshot-dark.png) |
 
 ### Features
 
@@ -137,6 +141,7 @@ Press Enter to open, F2 to rename, and Ctrl+X / Ctrl+V to move files.
 - Copy and move with progress, and a choice to replace, skip or keep both when names clash
 - Undo for copying, moving, renaming and moving to the Trash
 - ZIP compression and extraction, including Japanese file names
+- Dark mode that follows the macOS appearance setting
 - Tabs, search, preview pane, Quick Look, properties and network drives
 
 ### Installation
