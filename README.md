@@ -1,0 +1,175 @@
+[![ライセンス: MIT](https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-MIT-2e7d32)](LICENSE)
+[![外部ライブラリ: なし](https://img.shields.io/badge/%E5%A4%96%E9%83%A8%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA-%E3%81%AA%E3%81%97-1565c0)](Package.swift)
+
+# MacExplorer
+
+日本語 | [English](#english)
+
+Windows のエクスプローラーに近い操作で使える、Mac 用のファイラー(ファイル管理アプリ)です。
+Enter で開く、F2 で名前を変える、Ctrl+X / Ctrl+V で移動する、といった操作がそのまま使えます。
+
+- **対応環境:** Apple Silicon の Mac、macOS 13 以降
+- **表示言語:** 日本語
+
+## 主な機能
+
+- **左のツリー:** クイック アクセス、クラウド ドライブ、ドライブを一覧できます
+- **クラウド ドライブ:** iCloud Drive、OneDrive、Google Drive、Dropbox などを自動で表示します
+- **表示方法:** 特大・大・中・小アイコン、一覧、詳細の 6 種類
+- **アドレス バー:** 階層のクリックでも、パスの直接入力でも移動できます
+- **コピーと移動:** 進行状況を表示し、同じ名前があるときは置き換え・スキップ・両方保持を選べます
+- **元に戻す:** コピー、移動、名前の変更、ごみ箱への移動などを取り消せます
+- **ZIP:** 圧縮と展開ができ、日本語のファイル名にも対応しています
+- **そのほか:** タブ、検索、プレビュー、クイックルック、プロパティ、ネットワーク ドライブへの接続
+
+## インストール
+
+1. このリポジトリーの Releases から DMG をダウンロードして開きます。
+2. `MacExplorer.app` を「アプリケーション」フォルダーへドラッグします。
+3. アプリを開きます。
+
+Apple の公証を受けていないため、初回は macOS に止められることがあります。
+その場合は「システム設定 > プライバシーとセキュリティ」を開き、MacExplorer の「このまま開く」を選んでください。
+
+### 最初の設定(必要な場合だけ)
+
+どちらも「MacExplorer」メニューから設定します。
+
+| したいこと | メニュー |
+|---|---|
+| ごみ箱や保護されたフォルダーを表示する | 「フルディスクアクセスの設定…」で MacExplorer を許可 |
+| フォルダーを Finder の代わりに MacExplorer で開く | 「既定のファイラーにする…」(同じメニューで Finder に戻せます) |
+
+既定のファイラーにしても、デスクトップの表示は引き続き Finder が受け持ちます。
+
+## ショートカット キー
+
+Alt は Mac の option キーです。Ctrl+C / X / V / Z / A は、⌘ でも同じように使えます。
+
+| キー | 動作 |
+|---|---|
+| Enter / Space | 開く / クイックルック |
+| F2 / F5 | 名前の変更 / 更新 |
+| Ctrl+C / Ctrl+X / Ctrl+V | コピー / 切り取り / 貼り付け |
+| Ctrl+Z / Ctrl+Y | 元に戻す / やり直し |
+| Del(fn+delete)/ Shift+Del | ごみ箱へ移動 / 完全に削除 |
+| Alt+← / Alt+→ / Alt+↑ | 戻る / 進む / 上のフォルダーへ |
+| Ctrl+N / Ctrl+T / Ctrl+W | 新しいウィンドウ / 新しいタブ / 閉じる |
+| Ctrl+Shift+N | 新しいフォルダー |
+| Ctrl+F / Ctrl+L | 検索 / アドレス バーに入力 |
+| Alt+Enter / Alt+P | プロパティ / プレビュー |
+| Ctrl+Shift+1〜6 | 表示方法の切り替え |
+| Ctrl+H | 隠しファイルの表示 |
+
+ドラッグは、同じドライブ内なら移動、別のドライブへはコピーになります。
+option を押しながらでコピー、shift または ⌘ で移動、control でショートカットの作成です。
+
+## 開発者向け
+
+### ビルド
+
+Swift 5.9 以降(Xcode 15 以降)が必要です。
+
+```bash
+scripts/build.sh             # dist/ にアプリと DMG を作成
+scripts/build.sh --app-only  # アプリだけを作成
+```
+
+署名は既定でアドホック署名です。証明書を使う場合は `SIGN_ID="Developer ID Application: …"` を指定します。
+
+### テスト
+
+```bash
+swift test                                                # ファイル操作
+MX_SELFTEST=1 MX_PASTEBOARD=mxtest swift run MacExplorer  # 実際のウィンドウでのキー・マウス操作
+```
+
+クラウド ドライブの表示も試す場合は、`OneDrive-Personal` と `GoogleDrive-test@example.com/マイドライブ` を置いたフォルダーを `MX_CLOUDROOT` に指定します。
+
+### 構成
+
+| 場所 | 内容 |
+|---|---|
+| `Sources/ExplorerCore` | コピー、移動、取り消し、圧縮、クラウド ドライブの検出 |
+| `Sources/MacExplorer` | 画面と操作(AppKit) |
+| `Tests` | ファイル操作のテスト |
+| `scripts` | ビルドとアイコンの作成 |
+
+## 変更履歴
+
+[CHANGELOG.md](CHANGELOG.md) を参照してください。
+
+## ライセンス
+
+[MIT License](LICENSE) です。著作権表示とライセンス文を残せば、商用も含めて自由に使用・改変・再配布できます。
+
+外部のライブラリや素材は同梱していません。macOS 標準の機能だけで動き、アプリのアイコンは `scripts/icon.swift` で描いた自作のものです。
+
+Windows は Microsoft の商標、Mac、macOS、Finder は Apple の商標です。本アプリは両社と関係のない非公式のものです。
+
+---
+
+## English
+
+MacExplorer is a file manager for Mac that works much like Windows File Explorer.
+Press Enter to open, F2 to rename, and Ctrl+X / Ctrl+V to move files.
+
+- **Requirements:** Apple Silicon Mac, macOS 13 or later
+- **App language:** Japanese only
+
+### Features
+
+- Folder tree with Quick Access, cloud drives and disks
+- Automatic listing of iCloud Drive, OneDrive, Google Drive, Dropbox and others
+- Six view modes: extra large, large, medium and small icons, list, and details
+- Address bar with clickable folders and direct path entry
+- Copy and move with progress, and a choice to replace, skip or keep both when names clash
+- Undo for copying, moving, renaming and moving to the Trash
+- ZIP compression and extraction, including Japanese file names
+- Tabs, search, preview pane, Quick Look, properties and network drives
+
+### Installation
+
+1. Download the DMG from this repository's Releases and open it.
+2. Drag `MacExplorer.app` to the Applications folder.
+3. Open the app.
+
+The app is not notarized by Apple, so macOS may block it the first time.
+If so, go to System Settings > Privacy & Security and choose "Open Anyway" for MacExplorer.
+
+To show the Trash and protected folders, allow MacExplorer under Full Disk Access in the same settings page.
+To open folders in MacExplorer instead of Finder, choose 「既定のファイラーにする…」 (Make default file manager) from the MacExplorer menu. The same item switches back to Finder.
+
+### Keyboard shortcuts
+
+Alt is the option key. Ctrl+C / X / V / Z / A also work with ⌘.
+
+| Keys | Action |
+|---|---|
+| Enter / Space | Open / Quick Look |
+| F2 / F5 | Rename / Refresh |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy / Cut / Paste |
+| Ctrl+Z / Ctrl+Y | Undo / Redo |
+| Del (fn+delete) / Shift+Del | Move to Trash / Delete permanently |
+| Alt+← / Alt+→ / Alt+↑ | Back / Forward / Parent folder |
+| Ctrl+N / Ctrl+T / Ctrl+W | New window / New tab / Close |
+| Ctrl+Shift+N | New folder |
+| Ctrl+F / Ctrl+L | Search / Address bar |
+| Alt+Enter / Alt+P | Properties / Preview pane |
+| Ctrl+Shift+1–6 | Change view mode |
+| Ctrl+H | Show hidden files |
+
+### Building
+
+Swift 5.9 or later (Xcode 15 or later) is required.
+
+```bash
+scripts/build.sh   # creates the app and DMG in dist/
+swift test         # runs the file operation tests
+```
+
+### License
+
+Released under the [MIT License](LICENSE). No third-party libraries or assets are included.
+
+Windows is a trademark of Microsoft. Mac, macOS and Finder are trademarks of Apple. This is an unofficial app, not affiliated with either company.

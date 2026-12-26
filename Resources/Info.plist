@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>jp.local.macexplorer</string>
+<key>CFBundleName</key><string>MacExplorer</string>
+<key>CFBundleDisplayName</key><string>MacExplorer</string>
+<key>CFBundleExecutable</key><string>MacExplorer</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.1.1</string>
+<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleDevelopmentRegion</key><string>ja</string>
+<key>CFBundleLocalizations</key><array><string>ja</string></array>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+<key>LSArchitecturePriority</key><array><string>arm64</string></array>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSDesktopFolderUsageDescription</key><string>デスクトップのファイルを表示・操作するために使用します。</string>
+<key>NSDocumentsFolderUsageDescription</key><string>書類フォルダーのファイルを表示・操作するために使用します。</string>
+<key>NSDownloadsFolderUsageDescription</key><string>ダウンロードフォルダーのファイルを表示・操作するために使用します。</string>
+<key>NSFileProviderDomainUsageDescription</key><string>OneDrive や Google Drive などのファイルを表示・操作するために使用します。</string>
+<key>NSRemovableVolumesUsageDescription</key><string>外付けドライブのファイルを表示・操作するために使用します。</string>
+<key>NSNetworkVolumesUsageDescription</key><string>ネットワークドライブのファイルを表示・操作するために使用します。</string>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>フォルダー</string>
+<key>CFBundleTypeRole</key><string>Viewer</string>
+<key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>public.folder</string><string>public.volume</string></array>
+</dict></array>
+</dict></plist>
