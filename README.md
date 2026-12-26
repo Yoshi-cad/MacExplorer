@@ -11,6 +11,15 @@ Enter で開く、F2 で名前を変える、Ctrl+X / Ctrl+V で移動する、�
 - **対応環境:** Apple Silicon の Mac、macOS 13 以降
 - **表示言語:** 日本語
 
+![詳細表示の画面。左にクイック アクセスとクラウド ドライブのツリー、右にファイルの一覧](docs/screenshot-details.png)
+
+<details>
+<summary>大アイコン表示の画面</summary>
+
+![大アイコン表示の画面。画像の縮小表示が並ぶ](docs/screenshot-icons.png)
+
+</details>
+
 ## 主な機能
 
 - **左のツリー:** クイック アクセス、クラウド ドライブ、ドライブを一覧できます
@@ -116,6 +125,8 @@ Press Enter to open, F2 to rename, and Ctrl+X / Ctrl+V to move files.
 
 - **Requirements:** Apple Silicon Mac, macOS 13 or later
 - **App language:** Japanese only
+
+![Large icons view with the folder tree on the left and image thumbnails on the right](docs/screenshot-icons.png)
 
 ### Features
 
