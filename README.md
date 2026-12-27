@@ -190,18 +190,20 @@ Press Enter to open, F2 to rename, and Ctrl+X / Ctrl+V to move files.
 |---|---|---|
 | [!["PC" view with folders, cloud drives and disk space](docs/en-screenshot-pc.png)](docs/en-screenshot-pc.png) | [![Large icons view with image thumbnails](docs/en-screenshot-icons.png)](docs/en-screenshot-icons.png) | [![Details view in dark mode](docs/en-screenshot-dark.png)](docs/en-screenshot-dark.png) |
 
+Click an image to enlarge it.
+
 ### Features
 
-- Folder tree with Quick Access, cloud drives and disks
-- Automatic listing of iCloud Drive, OneDrive, Google Drive, Dropbox and others
-- Six view modes: extra large, large, medium and small icons, list, and details
-- Address bar with clickable folders and direct path entry
-- Copy and move with progress, and a choice to replace, skip or keep both when names clash
-- Batch rename (Shift+F2) with numbering, find and replace, live preview, and sorting by photo capture date
-- Undo for copying, moving, renaming and moving to the Trash
-- ZIP compression and extraction, including Japanese file names
-- Dark mode that follows the macOS appearance setting
-- Tabs, search, preview pane, Quick Look, properties and network drives
+- **Folder tree:** shows Quick Access, cloud drives and disks on the left
+- **Cloud drives:** iCloud Drive, OneDrive, Google Drive, Dropbox and others appear automatically
+- **View modes:** six in total: extra large, large, medium and small icons, list, and details
+- **Address bar:** click a folder in the path or type a path directly
+- **Copy and move:** shows progress, and lets you replace, skip or keep both when names clash
+- **Batch rename:** numbers items and adds or replaces text, with a live preview of the results. Sorting by photo capture date is supported
+- **Undo:** reverses copying, moving, renaming, moving to the Trash and more
+- **ZIP:** compresses and extracts, including Japanese file names
+- **Dark mode:** follows the macOS appearance setting
+- **Also included:** tabs, search, preview pane, Quick Look, properties and network drives
 
 ### Installation
 
@@ -226,9 +228,13 @@ The app is not notarized by Apple, so macOS blocks it the first time. Make sure 
 
 3. If macOS asks again, choose to open the app and follow the instructions for your password or Touch ID.
 
-You may need to repeat this after installing an update.
+Setup is complete when the MacExplorer window opens. You may need to repeat this after installing an update.
 
-macOS may also ask for access when you first open the Desktop, Documents, Downloads, a cloud drive or an external drive. Allow it to see the contents.
+#### If macOS asks for access to a folder
+
+macOS may ask for access when you first open the Desktop, Documents, Downloads, a cloud drive or an external drive. Allow it to see the contents.
+
+**If you only use everyday folders, you are ready to go.** Set up the next two only if you need them.
 
 #### Showing the Trash and protected folders (optional)
 
@@ -240,11 +246,28 @@ macOS may also ask for access when you first open the Desktop, Documents, Downlo
 
 <img src="docs/en-permission-full-disk-2.png" width="508" alt="Step 3: the switch for MacExplorer.app">
 
+If macOS asks for your password or to reopen the app, follow the instructions on screen.
+
 This lets the app work with all files, including protected ones. You can turn it off on the same page.
+If the Trash stops appearing after an update, turn the switch off and on again.
 
 #### Opening folders in MacExplorer instead of Finder (optional)
 
 Choose "Make Default File Manager…" from the MacExplorer menu. The same item switches back to Finder.
+Finder continues to manage the desktop itself.
+
+### Batch rename
+
+1. Select files and press Shift+F2, or click "Batch Rename" in the toolbar. If nothing is selected, all files shown are included.
+2. Choose the changes on the left. The new names appear immediately in the list on the right.
+3. Click a column header or drag rows to set the numbering order. The list starts in the order shown in MacExplorer.
+4. Click "Rename ○ Items". Press Ctrl+Z to undo them all at once.
+
+If you selected folders, use the "Rename" menu to choose between the folder names and the files inside.
+File extensions are not changed. You cannot run a rename that would create duplicate names, and existing files are never overwritten.
+When sorting by capture date, files without one, videos, and photos not yet downloaded from the cloud are listed last.
+
+If you want only this feature in a Mac-style window, try [MacRenamer](https://github.com/Yoshi-cad/MacRenamer#english).
 
 ### Keyboard shortcuts
 
@@ -266,17 +289,49 @@ Alt is the option key. Ctrl+C / X / V / Z / A also work with ⌘.
 | Ctrl+Shift+1–6 | Change view mode |
 | Ctrl+H | Show hidden files |
 
-### Building
+Dragging moves items within the same drive and copies them to a different drive.
+Hold option to copy, shift or ⌘ to move, or control to create a shortcut.
+
+### For developers
+
+#### Building
 
 Swift 5.9 or later (Xcode 15 or later) is required.
 
 ```bash
-scripts/build.sh   # creates the app and DMG in dist/
-swift test         # runs the file operation tests
+scripts/build.sh             # creates the app and DMG in dist/
+scripts/build.sh --app-only  # creates the app only
 ```
+
+The app is ad-hoc signed by default. To use a certificate, set `SIGN_ID="Developer ID Application: …"`.
+
+#### Testing
+
+```bash
+swift test                                                # file operations
+MX_SELFTEST=1 MX_PASTEBOARD=mxtest swift run MacExplorer  # keyboard and mouse actions in a real window
+```
+
+To test cloud drives as well, set `MX_CLOUDROOT` to a folder that contains `OneDrive-Personal` and `GoogleDrive-test@example.com/マイドライブ`.
+
+#### Structure
+
+| Location | Contents |
+|---|---|
+| `Sources/ExplorerCore` | Copy, move, undo, compression and cloud drive detection |
+| `Sources/RenameCore` | Batch rename (shared with MacRenamer) |
+| `Sources/MacExplorer` | Windows and controls (AppKit) |
+| `Tests` | File operation tests |
+| `scripts` | Build and icon creation |
+
+### Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) (in Japanese).
 
 ### License
 
-Released under the [MIT License](LICENSE). No third-party libraries or assets are included.
+Released under the [MIT License](LICENSE). You are free to use, modify and redistribute it, including commercially, as long as you keep the copyright and license notices.
+
+No third-party libraries or assets are included. The app uses only what comes with macOS, and its icon is original, drawn by `scripts/icon.swift`.
 
 Windows is a trademark of Microsoft. Mac, macOS and Finder are trademarks of Apple. This is an unofficial app, not affiliated with either company.
