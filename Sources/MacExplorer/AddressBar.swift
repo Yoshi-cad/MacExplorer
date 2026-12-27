@@ -1,4 +1,5 @@
 import AppKit
+import RenameCore
 import ExplorerCore
 
 /// パンくず表示。空白部分のクリックでパスの直接入力に切り替わる。
@@ -18,7 +19,7 @@ final class AddressBar: NSView, NSTextFieldDelegate {
         super.init(frame: frame)
         field.isBordered = false; field.focusRingType = .none; field.drawsBackground = false; field.font = .systemFont(ofSize: 12.5)
         field.delegate = self; field.isHidden = true; field.cell?.isScrollable = true; field.cell?.usesSingleLineMode = true
-        field.setAccessibilityLabel("アドレス")
+        field.setAccessibilityLabel(L("アドレス", "Address"))
         addSubview(field); addSubview(icon)
     }
     required init?(coder: NSCoder) { fatalError() }
@@ -58,7 +59,7 @@ final class AddressBar: NSView, NSTextFieldDelegate {
             chain.append(URL(fileURLWithPath: root))
             out += chain.reversed().map { (Location.name(of: $0), .folder($0.clean)) }
         }
-        if let q = query { out.append(("“\(q)” の検索結果", location)) }
+        if let q = query { out.append((L("“\(q)” の検索結果", "Search results for “\(q)”"), location)) }
         return out
     }
 
@@ -106,7 +107,7 @@ final class AddressBar: NSView, NSTextFieldDelegate {
         case .folder(let u):
             let l = ((try? Lister.list(u, hidden: Prefs.showHidden, ext: true)) ?? []).filter(\.isFolder).sorted(by: .name, ascending: true)
             for i in l.prefix(300) { m.add(i.shown) { self.onNavigate?(.folder(i.url.clean)) }.image = small(i.url) }
-            if l.isEmpty { m.add("(サブフォルダーなし)", enabled: false) {} }
+            if l.isEmpty { m.add(L("(サブフォルダーなし)", "(No subfolders)"), enabled: false) {} }
         case .search: return
         }
         m.popUp(positioning: nil, at: NSPoint(x: b.bounds.maxX - 16, y: b.bounds.maxY + 4), in: b)
@@ -119,8 +120,8 @@ final class AddressBar: NSView, NSTextFieldDelegate {
     /// 右クリック: 入力に切り替えなくてもアドレスをコピーできる
     override func menu(for e: NSEvent) -> NSMenu? {
         let m = NSMenu()
-        m.add("アドレスのコピー", symbol: "doc.on.doc", enabled: path != nil) { [weak self] in if let p = self?.path { FileClipboard.copyText(p) } }
-        m.add("アドレスの編集", symbol: "pencil") { [weak self] in self?.beginEditing() }
+        m.add(L("アドレスのコピー", "Copy Address"), symbol: "doc.on.doc", enabled: path != nil) { [weak self] in if let p = self?.path { FileClipboard.copyText(p) } }
+        m.add(L("アドレスの編集", "Edit Address"), symbol: "pencil") { [weak self] in self?.beginEditing() }
         return m
     }
     private var path: String? {

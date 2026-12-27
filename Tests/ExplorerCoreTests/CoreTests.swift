@@ -1,7 +1,9 @@
 import XCTest
+import RenameCore
 @testable import ExplorerCore
 
 final class CoreTests: XCTestCase {
+    private let copy = L("コピー", "Copy")
     var root: URL!
     let fm = FileManager.default
     override func setUpWithError() throws {
@@ -40,7 +42,7 @@ final class CoreTests: XCTestCase {
     func testSameFolderCopyNames() throws {
         let f = try put("a.txt")
         _ = op(.copy, [f], root); _ = op(.copy, [f], root)
-        XCTAssertEqual(names(""), ["a - コピー (2).txt", "a - コピー.txt", "a.txt"])
+        XCTAssertEqual(names(""), ["a - \(copy) (2).txt", "a - \(copy).txt", "a.txt"])
     }
     func testMoveToSameFolderIsNoop() throws {
         let f = try put("a.txt"); XCTAssertTrue(op(.move, [f], root, .replace).moved.isEmpty); XCTAssertEqual(names(""), ["a.txt"])
@@ -49,7 +51,7 @@ final class CoreTests: XCTestCase {
         let f = try put("r/a.txt", "keep"); let l = root.appendingPathComponent("l")
         try fm.createSymbolicLink(at: l, withDestinationURL: root.appendingPathComponent("r"))
         _ = op(.move, [f], l, .replace); XCTAssertEqual(read("r/a.txt"), "keep")
-        _ = op(.copy, [f], l, .replace); XCTAssertEqual(read("r/a - コピー.txt"), "keep")
+        _ = op(.copy, [f], l, .replace); XCTAssertEqual(read("r/a - \(copy).txt"), "keep")
     }
     func testConflictChoices() throws {
         let f = try put("s/a.txt", "new"); try put("d/a.txt", "old"); let d = try dir("d")

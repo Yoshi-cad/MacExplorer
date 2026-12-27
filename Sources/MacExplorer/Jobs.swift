@@ -20,8 +20,8 @@ final class Jobs {
     func transfer(_ kind: FileTransfer.Kind, _ urls: [URL], to dest: URL, window: NSWindow?, done: (([URL]) -> Void)? = nil) {
         guard !urls.isEmpty else { return }
         let t = FileTransfer(kind, sources: urls, to: dest)
-        let verb = kind == .copy ? "コピー" : "移動"
-        let panel = ProgressPanel(title: "\(urls.count) 個の項目を \(Location.name(of: dest)) に\(verb)しています", transfer: t)
+        let verb = kind == .copy ? L("コピー", "Copy") : L("移動", "Move")
+        let panel = ProgressPanel(title: L("\(urls.count) 個の項目を \(Location.name(of: dest)) に\(verb)しています", "\(kind == .copy ? "Copying" : "Moving") \(counted(urls.count, "item")) to \(Location.name(of: dest))"), transfer: t)
         panels.insert(panel)
         begin()
         t.onConflict = { c in DispatchQueue.main.sync { panel.pause { Self.askConflict(c, verb) } } }
@@ -45,27 +45,28 @@ final class Jobs {
         let a = NSAlert()
         let name = Naming.shownName(c.destination.lastPathComponent)
         if c.isFolderMerge {
-            a.messageText = "この場所には同じ名前のフォルダー “\(name)” が既にあります。"
-            a.informativeText = "フォルダーを統合しますか？ 中のファイル名が重複した場合は、個別に確認します。"
+            a.messageText = L("この場所には同じ名前のフォルダー “\(name)” が既にあります。", "This location already has a folder named “\(name)”.")
+            a.informativeText = L("フォルダーを統合しますか？ 中のファイル名が重複した場合は、個別に確認します。", "Do you want to merge the folders? You will be asked about each file with the same name.")
         } else if c.canReplace {
-            a.messageText = "この場所には同じ名前のファイル “\(name)” が既にあります。"
+            a.messageText = L("この場所には同じ名前のファイル “\(name)” が既にあります。", "This location already has a file named “\(name)”.")
             func info(_ u: URL) -> String {
                 let i = FileItem(u, showExtensions: true)
-                return [i.size.map(Fmt.bytes), i.modified.map { "更新日時: " + Fmt.date.string(from: $0) }].compactMap { $0 }.joined(separator: "、")
+                return [i.size.map(Fmt.bytes), i.modified.map { L("更新日時: ", "Modified: ") + Fmt.date.string(from: $0) }].compactMap { $0 }.joined(separator: L("、", ", "))
             }
-            a.informativeText = "\(verb)元: \(info(c.source))\n\(verb)先: \(info(c.destination))\n\n置き換えると、\(verb)先の現在の内容は失われます。"
+            a.informativeText = L("\(verb)元: \(info(c.source))\n\(verb)先: \(info(c.destination))\n\n置き換えると、\(verb)先の現在の内容は失われます。",
+                                  "Source: \(info(c.source))\nDestination: \(info(c.destination))\n\nIf you replace it, the current contents at the destination will be lost.")
         } else {
-            a.messageText = "“\(name)” はファイルとフォルダーで名前が重複しています。"
-            a.informativeText = "種類が異なるため置き換えできません。"
+            a.messageText = L("“\(name)” はファイルとフォルダーで名前が重複しています。", "“\(name)” is the name of both a file and a folder.")
+            a.informativeText = L("種類が異なるため置き換えできません。", "They cannot be replaced because they are different kinds of items.")
         }
         var map: [FileTransfer.ConflictChoice] = []
         func b(_ t: String, _ c: FileTransfer.ConflictChoice) { a.addButton(withTitle: t); map.append(c) }
-        if c.canReplace { b(c.isFolderMerge ? "統合する" : "ファイルを置き換える", .replace) }
-        b(c.isFolderMerge ? "スキップする" : "ファイルは置き換えずスキップする", .skip)
-        b("両方を保持する", .keepBoth)
-        b("キャンセル", .cancel)
+        if c.canReplace { b(c.isFolderMerge ? L("統合する", "Merge") : L("ファイルを置き換える", "Replace the File"), .replace) }
+        b(c.isFolderMerge ? L("スキップする", "Skip") : L("ファイルは置き換えずスキップする", "Skip This File"), .skip)
+        b(L("両方を保持する", "Keep Both"), .keepBoth)
+        b(L("キャンセル", "Cancel"), .cancel)
         a.showsSuppressionButton = true
-        a.suppressionButton?.title = "以降の競合すべてに同じ処理を適用する"
+        a.suppressionButton?.title = L("以降の競合すべてに同じ処理を適用する", "Do this for all remaining conflicts")
         let i = a.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
         return (map.indices.contains(i) ? map[i] : .cancel, a.suppressionButton?.state == .on)
     }
@@ -73,9 +74,9 @@ final class Jobs {
     private static func askError(_ u: URL, _ e: Error, _ verb: String) -> FileTransfer.ErrorChoice {
         let a = NSAlert()
         a.alertStyle = .warning
-        a.messageText = "“\(Naming.shownName(u.lastPathComponent))” を\(verb)できません"
+        a.messageText = L("“\(Naming.shownName(u.lastPathComponent))” を\(verb)できません", "\(verb) failed for “\(Naming.shownName(u.lastPathComponent))”")
         a.informativeText = e.localizedDescription + "\n\n" + u.path
-        a.addButton(withTitle: "再試行"); a.addButton(withTitle: "スキップ"); a.addButton(withTitle: "キャンセル")
+        a.addButton(withTitle: L("再試行", "Try Again")); a.addButton(withTitle: L("スキップ", "Skip")); a.addButton(withTitle: L("キャンセル", "Cancel"))
         switch a.runModal() {
         case .alertFirstButtonReturn: return .retry
         case .alertSecondButtonReturn: return .skip
@@ -89,8 +90,8 @@ final class Jobs {
         guard !urls.isEmpty else { return }
         if urls.contains(where: { Trash.contains($0) }) { return deletePermanently(urls, window: window) }
         if Prefs.flag("confirmTrash") {
-            let a = NSAlert(); a.messageText = Self.subject(urls) + "をごみ箱に移動しますか？"
-            a.addButton(withTitle: "はい"); a.addButton(withTitle: "いいえ")
+            let a = NSAlert(); a.messageText = L("\(Self.subject(urls))をごみ箱に移動しますか？", "Move \(Self.subject(urls)) to the Trash?")
+            a.addButton(withTitle: L("はい", "Yes")); a.addButton(withTitle: L("いいえ", "No"))
             guard a.runModal() == .alertFirstButtonReturn else { return }
         }
         begin()
@@ -98,12 +99,12 @@ final class Jobs {
             var ok: [(at: URL, to: URL)] = [], failed: [(URL, Error)] = []
             for u in urls { do { ok.append((try Trash.put(u), u)) } catch { failed.append((u, error)) } }
             DispatchQueue.main.async {
-                if !ok.isEmpty { self.push(UndoEntry("削除", [.moveBack(ok)])); TrashLog.record(ok) }
+                if !ok.isEmpty { self.push(UndoEntry(L("削除", "Delete"), [.moveBack(ok)])); TrashLog.record(ok) }
                 self.end()
                 guard let f = failed.first else { return }
                 let denied = [NSFileWriteNoPermissionError, NSFileReadNoPermissionError].contains((f.1 as NSError).code)
-                if denied { Self.error("\(Self.subject(failed.map(\.0)))を削除できません", f.1.localizedDescription) }
-                else { self.deletePermanently(failed.map(\.0), window: window, reason: "この場所ではごみ箱を使用できません。(\(f.1.localizedDescription))") }
+                if denied { Self.error(L("\(Self.subject(failed.map(\.0)))を削除できません", "Could not delete \(Self.subject(failed.map(\.0)))"), f.1.localizedDescription) }
+                else { self.deletePermanently(failed.map(\.0), window: window, reason: L("この場所ではごみ箱を使用できません。(\(f.1.localizedDescription))", "The Trash cannot be used in this location. (\(f.1.localizedDescription))")) }
             }
         }
     }
@@ -111,10 +112,10 @@ final class Jobs {
     func deletePermanently(_ urls: [URL], window: NSWindow?, reason: String? = nil) {
         let a = NSAlert()
         a.alertStyle = .critical
-        a.messageText = Self.subject(urls) + "を完全に削除しますか？"
-        a.informativeText = (reason.map { $0 + "\n" } ?? "") + "この操作は元に戻せません。"
-        a.addButton(withTitle: "完全に削除").hasDestructiveAction = true
-        a.addButton(withTitle: "キャンセル").keyEquivalent = "\u{1b}"
+        a.messageText = L("\(Self.subject(urls))を完全に削除しますか？", "Permanently delete \(Self.subject(urls))?")
+        a.informativeText = (reason.map { $0 + "\n" } ?? "") + L("この操作は元に戻せません。", "This cannot be undone.")
+        a.addButton(withTitle: L("完全に削除", "Delete Permanently")).hasDestructiveAction = true
+        a.addButton(withTitle: L("キャンセル", "Cancel")).keyEquivalent = "\u{1b}"
         guard a.runModal() == .alertFirstButtonReturn else { return }
         begin()
         DispatchQueue.global(qos: .userInitiated).async {
@@ -122,7 +123,7 @@ final class Jobs {
             for u in urls { do { try FileManager.default.removeItem(at: u) } catch { failed.append((u, error)) } }
             DispatchQueue.main.async {
                 self.end()
-                if let f = failed.first { Self.error("\(Self.subject(failed.map(\.0)))を削除できません", f.1.localizedDescription) }
+                if let f = failed.first { Self.error(L("\(Self.subject(failed.map(\.0)))を削除できません", "Could not delete \(Self.subject(failed.map(\.0)))"), f.1.localizedDescription) }
             }
         }
     }
@@ -130,12 +131,12 @@ final class Jobs {
     func emptyTrash(window: NSWindow?) {
         do {
             let all = try FileManager.default.contentsOfDirectory(at: Trash.home, includingPropertiesForKeys: nil).filter { $0.lastPathComponent != ".DS_Store" }
-            if all.isEmpty { return Self.error("ごみ箱は空です", "") }
-            deletePermanently(all, window: window, reason: "ごみ箱を空にします。")
-        } catch { Self.error("ごみ箱を開けません", "「システム設定 > プライバシーとセキュリティ > フルディスクアクセス」で MacExplorer を許可してください。") }
+            if all.isEmpty { return Self.error(L("ごみ箱は空です", "The Trash is empty"), "") }
+            deletePermanently(all, window: window, reason: L("ごみ箱を空にします。", "The Trash will be emptied."))
+        } catch { Self.error(L("ごみ箱を開けません", "The Trash could not be opened"), L("「システム設定 > プライバシーとセキュリティ > フルディスクアクセス」で MacExplorer を許可してください。", "Allow MacExplorer in System Settings > Privacy & Security > Full Disk Access.")) }
     }
 
-    static func subject(_ u: [URL]) -> String { u.count == 1 ? "“\(Naming.shownName(u[0].lastPathComponent))” " : "\(u.count) 個の項目" }
+    static func subject(_ u: [URL]) -> String { u.count == 1 ? "“\(Naming.shownName(u[0].lastPathComponent))” " : L("\(u.count) 個の項目", "\(counted(u.count, "item"))") }
 
     // MARK: 作成・名前変更
 
@@ -143,7 +144,7 @@ final class Jobs {
 
     /// 複数選択時は Windows と同じく「名前 (1)」「名前 (2)」… にする
     func rename(_ urls: [URL], to shown: String) -> [URL] {
-        if let m = Naming.validate(shown) { Self.error("名前を変更できません", m); return [] }
+        if let m = Naming.validate(shown) { Self.error(L("名前を変更できません", "The item could not be renamed"), m); return [] }
         var pairs: [(at: URL, to: URL)] = [], out: [URL] = []
         let (stem, ext) = Naming.split(shown)
         for (i, u) in urls.enumerated() {
@@ -159,11 +160,11 @@ final class Jobs {
                 if new != u { pairs.append((new, u)) }
                 out.append(new)
             } catch {
-                Self.error("“\(Naming.shownName(u.lastPathComponent))” の名前を変更できません", error.localizedDescription)
+                Self.error(L("“\(Naming.shownName(u.lastPathComponent))” の名前を変更できません", "“\(Naming.shownName(u.lastPathComponent))” could not be renamed"), error.localizedDescription)
                 break
             }
         }
-        if !pairs.isEmpty { push(UndoEntry("名前の変更", [.moveBack(pairs)])) }
+        if !pairs.isEmpty { push(UndoEntry(L("名前の変更", "Rename"), [.moveBack(pairs)])) }
         NotificationCenter.default.post(name: Self.finished, object: nil)
         return out
     }
@@ -174,7 +175,7 @@ final class Jobs {
         DispatchQueue.global(qos: .userInitiated).async {
             let r = Result { try Renamer.execute(plan) }
             DispatchQueue.main.async {
-                if case .success(let b) = r { self.push(UndoEntry("名前の一括変更", [.rename(b)])) }
+                if case .success(let b) = r { self.push(UndoEntry(L("名前の一括変更", "Batch Rename"), [.rename(b)])) }
                 self.end(); done(r)
             }
         }
@@ -187,11 +188,11 @@ final class Jobs {
             let r = Result { try work() }
             DispatchQueue.main.async {
                 panel.finish(); self.panels.remove(panel)
-                if case .success(let u) = r { self.push(UndoEntry("作成", [.trash([u])])) }
+                if case .success(let u) = r { self.push(UndoEntry(L("作成", "Create"), [.trash([u])])) }
                 self.end()
                 switch r {
                 case .success(let u): done(u)
-                case .failure(let e): Self.error("処理を完了できませんでした", e.localizedDescription)
+                case .failure(let e): Self.error(L("処理を完了できませんでした", "The operation could not be completed"), e.localizedDescription)
                 }
             }
         }
@@ -210,7 +211,7 @@ final class Jobs {
                 if let i = r.inverse { self[keyPath: b].append(i) }
                 self.end()
                 done(r.touched)
-                if let x = r.errors.first { Self.error("一部の項目を元に戻せませんでした", x.localizedDescription) }
+                if let x = r.errors.first { Self.error(L("一部の項目を元に戻せませんでした", "Some items could not be undone"), x.localizedDescription) }
             }
         }
     }
@@ -234,7 +235,7 @@ enum TrashLog {
 final class ProgressPanel: NSObject, NSWindowDelegate {
     private let transfer: FileTransfer?
     private let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 440, height: 130), styleMask: [.titled], backing: .buffered, defer: true)
-    private let name = NSTextField(labelWithString: "準備しています…"), detail = NSTextField(labelWithString: "")
+    private let name = NSTextField(labelWithString: L("準備しています…", "Preparing…")), detail = NSTextField(labelWithString: "")
     private let bar = NSProgressIndicator()
     private var timer: Timer?
     private let start = Date()
@@ -247,7 +248,7 @@ final class ProgressPanel: NSObject, NSWindowDelegate {
         name.lineBreakMode = .byTruncatingMiddle
         detail.textColor = .secondaryLabelColor; detail.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         bar.isIndeterminate = true; bar.startAnimation(nil)
-        let cancel = NSButton(title: "キャンセル", target: self, action: #selector(stop))
+        let cancel = NSButton(title: L("キャンセル", "Cancel"), target: self, action: #selector(stop))
         cancel.isHidden = transfer == nil
         let s = NSStackView(views: [name, bar, detail, cancel])
         s.orientation = .vertical; s.alignment = .leading; s.spacing = 8
@@ -256,7 +257,7 @@ final class ProgressPanel: NSObject, NSWindowDelegate {
         for v in [name, bar, detail] { v.widthAnchor.constraint(equalToConstant: 404).isActive = true }
         if transfer == nil { name.stringValue = title }
     }
-    @objc private func stop() { transfer?.cancel(); name.stringValue = "キャンセルしています…" }
+    @objc private func stop() { transfer?.cancel(); name.stringValue = L("キャンセルしています…", "Canceling…") }
     func showAfterDelay() {
         timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in self?.tick() }
     }
@@ -264,12 +265,12 @@ final class ProgressPanel: NSObject, NSWindowDelegate {
         guard !ended, !paused else { return }
         if !panel.isVisible, Date().timeIntervalSince(start) > 0.6 { panel.center(); panel.orderFront(nil) }
         guard let p = transfer?.progress else { return }
-        name.stringValue = p.scanning ? "項目を確認しています…" : "名前: \(p.current)"
+        name.stringValue = p.scanning ? L("項目を確認しています…", "Checking items…") : L("名前: \(p.current)", "Name: \(p.current)")
         if p.totalBytes > 0 && !p.scanning {
             bar.isIndeterminate = false; bar.maxValue = Double(p.totalBytes); bar.doubleValue = Double(p.doneBytes)
             let rate = Double(p.doneBytes) / max(0.1, Date().timeIntervalSince(start))
-            detail.stringValue = "\(p.doneItems) / \(p.totalItems) 項目　\(Fmt.bytes(p.doneBytes)) / \(Fmt.bytes(p.totalBytes))　\(Fmt.bytes(Int64(rate)))/秒"
-        } else { detail.stringValue = "\(p.totalItems) 項目" }
+            detail.stringValue = L("\(p.doneItems) / \(p.totalItems) 項目　\(Fmt.bytes(p.doneBytes)) / \(Fmt.bytes(p.totalBytes))　\(Fmt.bytes(Int64(rate)))/秒", "\(p.doneItems) / \(counted(p.totalItems, "item"))　\(Fmt.bytes(p.doneBytes)) / \(Fmt.bytes(p.totalBytes))　\(Fmt.bytes(Int64(rate)))/s")
+        } else { detail.stringValue = L("\(p.totalItems) 項目", "\(counted(p.totalItems, "item"))") }
     }
     func pause<T>(_ f: () -> T) -> T { paused = true; defer { paused = false }; return f() }
     func finish() { ended = true; timer?.invalidate(); panel.close() }

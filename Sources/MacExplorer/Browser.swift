@@ -1,4 +1,5 @@
 import AppKit
+import RenameCore
 import ExplorerCore
 import Quartz
 
@@ -46,27 +47,27 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         let root = NSStackView(); root.orientation = .vertical; root.spacing = 0; root.alignment = .leading; root.distribution = .fill
         view = root
         let bar = NSStackView(views: [
-            command("new", "新規", "plus.circle", "新しい項目を作成", arrow: true, #selector(newMenu)), vline(),
-            command("cut", "切り取り", "scissors", "切り取り (Ctrl+X)", #selector(cut(_:))),
-            command("copy", "コピー", "doc.on.doc", "コピー (Ctrl+C)", #selector(copy(_:))),
-            command("paste", "貼り付け", "doc.on.clipboard", "貼り付け (Ctrl+V)", #selector(paste(_:))),
-            command("rename", "名前の変更", "character.cursor.ibeam", "名前の変更 (F2)", #selector(renameItem(_:))),
-            command("batch", "一括変更", "textformat.123", "名前の一括変更 (Shift+F2)", #selector(batchRename(_:))),
-            command("delete", "削除", "trash", "削除 (Del)", #selector(deleteItem(_:))), vline(),
-            command("sort", "並べ替え", "arrow.up.arrow.down", "並べ替え", arrow: true, #selector(sortMenu)),
-            command("view", "表示", "square.grid.2x2", "表示方法", arrow: true, #selector(viewMenu)),
-            command("preview", "プレビュー", "sidebar.right", "プレビュー ウィンドウ (Alt+P)", #selector(togglePreview(_:))),
+            command("new", L("新規", "New"), "plus.circle", L("新しい項目を作成", "Create a new item"), arrow: true, #selector(newMenu)), vline(),
+            command("cut", L("切り取り", "Cut"), "scissors", L("切り取り (Ctrl+X)", "Cut (Ctrl+X)"), #selector(cut(_:))),
+            command("copy", L("コピー", "Copy"), "doc.on.doc", L("コピー (Ctrl+C)", "Copy (Ctrl+C)"), #selector(copy(_:))),
+            command("paste", L("貼り付け", "Paste"), "doc.on.clipboard", L("貼り付け (Ctrl+V)", "Paste (Ctrl+V)"), #selector(paste(_:))),
+            command("rename", L("名前の変更", "Rename"), "character.cursor.ibeam", L("名前の変更 (F2)", "Rename (F2)"), #selector(renameItem(_:))),
+            command("batch", L("一括変更", "Batch Rename"), "textformat.123", L("名前の一括変更 (Shift+F2)", "Batch Rename (Shift+F2)"), #selector(batchRename(_:))),
+            command("delete", L("削除", "Delete"), "trash", L("削除 (Del)", "Delete (Del)"), #selector(deleteItem(_:))), vline(),
+            command("sort", L("並べ替え", "Sort"), "arrow.up.arrow.down", L("並べ替え", "Sort"), arrow: true, #selector(sortMenu)),
+            command("view", L("表示", "View"), "square.grid.2x2", L("表示方法", "View mode"), arrow: true, #selector(viewMenu)),
+            command("preview", L("プレビュー", "Preview"), "sidebar.right", L("プレビュー ウィンドウ (Alt+P)", "Preview pane (Alt+P)"), #selector(togglePreview(_:))),
         ])
         bar.spacing = 3; bar.edgeInsets = NSEdgeInsets(top: 4, left: 8, bottom: 2, right: 8)
         bar.setHuggingPriority(.required, for: .vertical)
         bar.setClippingResistancePriority(.defaultLow, for: .horizontal)
 
-        back = iconButton("arrow.left", "戻る (Alt+←)", #selector(goBack(_:))); forward = iconButton("arrow.right", "進む (Alt+→)", #selector(goForward(_:)))
-        up = iconButton("arrow.up", "上へ (Alt+↑)", #selector(goUp(_:)))
-        let re = iconButton("arrow.clockwise", "最新の情報に更新 (F5)", #selector(refresh(_:)))
+        back = iconButton("arrow.left", L("戻る (Alt+←)", "Back (Alt+←)"), #selector(goBack(_:))); forward = iconButton("arrow.right", L("進む (Alt+→)", "Forward (Alt+→)"), #selector(goForward(_:)))
+        up = iconButton("arrow.up", L("上へ (Alt+↑)", "Up (Alt+↑)"), #selector(goUp(_:)))
+        let re = iconButton("arrow.clockwise", L("最新の情報に更新 (F5)", "Refresh (F5)"), #selector(refresh(_:)))
         for b in [back!, forward!] { let m = NSMenu(); m.delegate = self; b.menu = m }
-        search.placeholderString = "検索"; search.delegate = self; search.font = .systemFont(ofSize: 12.5); search.sendsWholeSearchString = true
-        search.setAccessibilityLabel("検索")
+        search.placeholderString = L("検索", "Search"); search.delegate = self; search.font = .systemFont(ofSize: 12.5); search.sendsWholeSearchString = true
+        search.setAccessibilityLabel(L("検索", "Search"))
         let nav = NSStackView(views: [back, forward, up, address, re, search]); nav.spacing = 4
         nav.edgeInsets = NSEdgeInsets(top: 3, left: 8, bottom: 6, right: 8)
         nav.setHuggingPriority(.required, for: .vertical)
@@ -160,7 +161,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         if case .search = l {} else { searchTimer?.invalidate(); search.stringValue = "" }
         address.show(l)
         view.window?.title = l.title
-        if let u = l.folder { view.window?.representedURL = nil; search.placeholderString = "\(Location.name(of: u))の検索" } else { search.placeholderString = "検索" }
+        if let u = l.folder { view.window?.representedURL = nil; search.placeholderString = L("\(Location.name(of: u))の検索", "Search \(Location.name(of: u))") } else { search.placeholderString = L("検索", "Search") }
         tree.sync(l, expand: true)
         watcher = nil; raw = []
         let isPC = l == .pc
@@ -194,7 +195,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
                     // 監視で呼ばれても内容が同じなら描き直さない(クリックの途中で行が作り直されるのを防ぐ)
                     if !reset, self.pendingSelect == nil, self.renameAfterLoad == nil, items == self.raw { break }
                     self.raw = items
-                    self.list.setMessage(items.isEmpty ? (u.path == Trash.home.path ? "ごみ箱は空です。" : "このフォルダーは空です。") : nil, privacy: false)
+                    self.list.setMessage(items.isEmpty ? (u.path == Trash.home.path ? L("ごみ箱は空です。", "The Trash is empty.") : L("このフォルダーは空です。", "This folder is empty.")) : nil, privacy: false)
                     self.list.showSort(key, asc)
                     self.list.setItems(items, select: self.pendingSelect, search: false, resetScroll: reset)
                     self.pendingSelect = nil
@@ -214,7 +215,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         }
         raw = []; list.setItems([], select: nil, search: false, resetScroll: true)
         let denied = [NSFileReadNoPermissionError].contains((e as NSError).code)
-        list.setMessage(denied ? "“\(Location.name(of: u))” にアクセスする許可がありません。\n\nごみ箱や保護されたフォルダーを表示するには、\nMacExplorer に「フルディスクアクセス」を許可してください。" : e.localizedDescription, privacy: denied)
+        list.setMessage(denied ? L("“\(Location.name(of: u))” にアクセスする許可がありません。\n\nごみ箱や保護されたフォルダーを表示するには、\nMacExplorer に「フルディスクアクセス」を許可してください。", "MacExplorer does not have permission to access “\(Location.name(of: u))”.\n\nTo show the Trash and protected folders,\nallow Full Disk Access for MacExplorer.") : e.localizedDescription, privacy: denied)
     }
     func reload(select: [String]? = nil) {
         switch location {
@@ -270,7 +271,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         var path = t.hasPrefix("file://") ? (URL(string: t)?.path ?? t) : (t as NSString).expandingTildeInPath
         if !path.hasPrefix("/") { path = (location.folder ?? FileManager.default.homeDirectoryForCurrentUser).path + "/" + path }
         let u = URL(fileURLWithPath: path).clean
-        guard Naming.exists(u) else { return Jobs.error("“\(t)” が見つかりません", "綴りを確認して、再度実行してください。") }
+        guard Naming.exists(u) else { return Jobs.error(L("“\(t)” が見つかりません", "“\(t)” was not found"), L("綴りを確認して、再度実行してください。", "Check the spelling and try again.")) }
         let i = FileItem(u, showExtensions: true)
         i.isDirectory ? go(.folder(u)) : openFile(i)
     }
@@ -302,7 +303,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
     private func runSearch(_ root: URL, _ q: String) {
         token += 1
         let my = token, hidden = Prefs.showHidden, ext = Prefs.showExtensions, key = Prefs.sortKey, asc = Prefs.sortAscending
-        status.stringValue = "検索しています…"
+        status.stringValue = L("検索しています…", "Searching…")
         let like = q.contains("*") || q.contains("?") ? NSPredicate(format: "SELF LIKE[cd] %@", q) : nil
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             var found: [FileItem] = [], last = Date(), dirty = false
@@ -312,10 +313,10 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
                     guard let self, my == self.token else { return }
                     self.raw = s; self.list.showSort(key, asc)
                     self.list.setItems(s, select: nil, search: true, resetScroll: false)
-                    self.list.setMessage(end && s.isEmpty ? "検索条件に一致する項目はありません。" : nil, privacy: false)
+                    self.list.setMessage(end && s.isEmpty ? L("検索条件に一致する項目はありません。", "No items match your search.") : nil, privacy: false)
                     self.updateState()
-                    if !end { self.status.stringValue = "検索しています… \(s.count) 個の項目" }
-                    else if s.count >= 5000 { self.status.stringValue = "5,000 個の項目が見つかったため検索を打ち切りました" }
+                    if !end { self.status.stringValue = L("検索しています… \(s.count) 個の項目", "Searching… \(counted(s.count, "item"))") }
+                    else if s.count >= 5000 { self.status.stringValue = L("5,000 個の項目が見つかったため検索を打ち切りました", "The search was stopped after finding 5,000 items") }
                 }
             }
             let e = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil, options: hidden ? [.skipsPackageDescendants] : [.skipsPackageDescendants, .skipsHiddenFiles], errorHandler: { _, _ in true })
@@ -340,14 +341,14 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
 
     func open(_ items: [FileItem], newTab: Bool) {
         if items.count > 10 {
-            let a = NSAlert(); a.messageText = "\(items.count) 個の項目をすべて開きますか？"; a.addButton(withTitle: "開く"); a.addButton(withTitle: "キャンセル")
+            let a = NSAlert(); a.messageText = L("\(items.count) 個の項目をすべて開きますか？", "Open all \(items.count) items?"); a.addButton(withTitle: L("開く", "Open")); a.addButton(withTitle: L("キャンセル", "Cancel"))
             guard a.runModal() == .alertFirstButtonReturn else { return }
         }
         var first = !newTab && items.count == 1
         for i in items {
             var dir: URL?
             if i.isAlias {
-                guard let t = try? URL(resolvingAliasFileAt: i.url) else { Jobs.error("リンク先を開けません", "“\(i.shown)” のリンク先が見つかりません。削除されたか、別の場所に移された可能性があります。"); continue }
+                guard let t = try? URL(resolvingAliasFileAt: i.url) else { Jobs.error(L("リンク先を開けません", "The original item could not be opened"), L("“\(i.shown)” のリンク先が見つかりません。削除されたか、別の場所に移された可能性があります。", "The original item for “\(i.shown)” was not found. It may have been deleted or moved.")); continue }
                 let x = FileItem(t.clean, showExtensions: true); if x.isFolder { dir = x.url } else { openFile(x); continue }
             } else if i.isFolder { dir = i.isSymlink ? i.url.resolvingSymlinksInPath().clean : i.url.clean }
             if let d = dir { if first { go(.folder(d)); first = false } else { openTab(.folder(d)) } } else { openFile(i) }
@@ -358,7 +359,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         defer { trace("OPEN呼び出し戻り") }
         NSWorkspace.shared.open(i.url, configuration: NSWorkspace.OpenConfiguration()) { _, e in
             trace("OPEN完了")
-            if let e { DispatchQueue.main.async { Jobs.error("“\(i.shown)” を開けません", e.localizedDescription) } }
+            if let e { DispatchQueue.main.async { Jobs.error(L("“\(i.shown)” を開けません", "“\(i.shown)” could not be opened"), e.localizedDescription) } }
         }
     }
 
@@ -377,15 +378,15 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         cmds["new"]?.isEnabled = location.folder != nil; cmds["paste"]?.isEnabled = location.folder != nil && FileClipboard.hasFiles
         cmds["sort"]?.isEnabled = location != .pc; cmds["view"]?.isEnabled = location != .pc
         for b in modeButtons { b.contentTintColor = b.tag == list.mode.rawValue ? .controlAccentColor : nil; b.isEnabled = location != .pc }
-        if location == .pc { status.stringValue = "\(pc.tiles.count) 個の項目"; space.stringValue = ""; return }
-        var s = "\(n) 個の項目"
+        if location == .pc { status.stringValue = L("\(pc.tiles.count) 個の項目", "\(counted(pc.tiles.count, "item"))"); space.stringValue = ""; return }
+        var s = L("\(n) 個の項目", "\(counted(n, "item"))")
         if !sel.isEmpty {
-            s += "　|　\(sel.count) 個の項目を選択"
+            s += L("　|　\(sel.count) 個の項目を選択", "　|　\(sel.count) selected")
             if sel.allSatisfy({ $0.size != nil }) { s += "　" + Fmt.bytes(sel.reduce(0) { $0 + ($1.size ?? 0) }) }
         }
         status.stringValue = s
         if selectionOnly { return }
-        if let u = location.folder, let f = try? u.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity { space.stringValue = "空き領域 \(Fmt.bytes(Int64(f)))" } else { space.stringValue = "" }
+        if let u = location.folder, let f = try? u.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity { space.stringValue = L("空き領域 \(Fmt.bytes(Int64(f)))", "\(Fmt.bytes(Int64(f))) free") } else { space.stringValue = "" }
     }
     private func updatePreview() {
         guard previewShown else { preview?.previewItem = nil; return }
@@ -423,11 +424,11 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         var made: [URL] = []
         for x in u {
             let stem = Naming.split(x.lastPathComponent, isFolder: FileItem(x, showExtensions: true).isFolder).stem
-            let out = Naming.unique(in: d, name: stem + " - ショートカット")
+            let out = Naming.unique(in: d, name: stem + L(" - ショートカット", " - Shortcut"))
             do {
                 let b = try x.bookmarkData(options: .suitableForBookmarkFile, includingResourceValuesForKeys: nil, relativeTo: nil)
-                try URL.writeBookmarkData(b, to: out); Jobs.shared.recordCreated(out, "ショートカットの作成"); made.append(out)
-            } catch { Jobs.error("ショートカットを作成できません", error.localizedDescription); break }
+                try URL.writeBookmarkData(b, to: out); Jobs.shared.recordCreated(out, L("ショートカットの作成", "Create Shortcut")); made.append(out)
+            } catch { Jobs.error(L("ショートカットを作成できません", "The shortcut could not be created"), error.localizedDescription); break }
         }
         selectResults(made, in: d)
     }
@@ -454,15 +455,15 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
             view.window?.makeKeyAndOrderFront(nil)
         }
     }
-    @objc func newFolder(_ s: Any?) { create("新しいフォルダー", folder: true) }
-    @objc func newTextFile(_ s: Any?) { create("新しいテキスト ドキュメント.txt", folder: false) }
+    @objc func newFolder(_ s: Any?) { create(L("新しいフォルダー", "New Folder"), folder: true) }
+    @objc func newTextFile(_ s: Any?) { create(L("新しいテキスト ドキュメント.txt", "New Text Document.txt"), folder: false) }
     private func create(_ name: String, folder: Bool) {
         guard let d = location.folder else { NSSound.beep(); return }
         let u = Naming.unique(in: d, name: name, isFolder: folder)
         do {
             if folder { try FileManager.default.createDirectory(at: u, withIntermediateDirectories: false) } else { try Data().write(to: u, options: .withoutOverwriting) }
-        } catch { return Jobs.error("“\(Location.name(of: d))” に作成できません", error.localizedDescription) }
-        Jobs.shared.recordCreated(u, "新規作成")
+        } catch { return Jobs.error(L("“\(Location.name(of: d))” に作成できません", "The item could not be created in “\(Location.name(of: d))”"), error.localizedDescription) }
+        Jobs.shared.recordCreated(u, L("新規作成", "New"))
         renameAfterLoad = u.path
         reload(select: [u.path])
     }
@@ -485,12 +486,12 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
     }
     @objc func compress(_ s: Any?) {
         let u = urls; guard !u.isEmpty, let d = location.folder ?? u.first?.deletingLastPathComponent() else { return }
-        Jobs.shared.background("ZIP ファイルに圧縮しています…", window: view.window, { try Archive.compress(u, in: d) }) { [weak self] in self?.selectResults([$0], in: d) }
+        Jobs.shared.background(L("ZIP ファイルに圧縮しています…", "Compressing to a ZIP file…"), window: view.window, { try Archive.compress(u, in: d) }) { [weak self] in self?.selectResults([$0], in: d) }
     }
     @objc func extractAll(_ s: Any?) {
         for u in urls where Archive.canExtract(u) {
             let d = u.deletingLastPathComponent()
-            Jobs.shared.background("“\(u.lastPathComponent)” を展開しています…", window: view.window, { try Archive.extract(u, in: d) }) { [weak self] in self?.selectResults([$0], in: d) }
+            Jobs.shared.background(L("“\(u.lastPathComponent)” を展開しています…", "Extracting “\(u.lastPathComponent)”…"), window: view.window, { try Archive.extract(u, in: d) }) { [weak self] in self?.selectResults([$0], in: d) }
         }
     }
     @objc func newTab(_ s: Any?) { openTab(location.folder.map { .folder($0) } ?? .pc) }
@@ -511,7 +512,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         for i in items {
             guard let o = TrashLog.origin(i.url) else { continue }
             do { try FileManager.default.moveItem(at: i.url, to: Naming.unique(in: o.deletingLastPathComponent(), name: o.lastPathComponent, isFolder: i.isFolder)) }
-            catch { Jobs.error("“\(i.shown)” を元に戻せません", error.localizedDescription); break }
+            catch { Jobs.error(L("“\(i.shown)” を元に戻せません", "“\(i.shown)” could not be restored"), error.localizedDescription); break }
         }
         NotificationCenter.default.post(name: Jobs.finished, object: nil)
     }
@@ -523,7 +524,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
             let ps = info.draggingPasteboard.readObjects(forClasses: [NSFilePromiseReceiver.self]) as? [NSFilePromiseReceiver] ?? []
             let q = OperationQueue()
             for p in ps { p.receivePromisedFiles(atDestination: d, options: [:], operationQueue: q) { _, e in
-                DispatchQueue.main.async { if let e { Jobs.error("ファイルを受け取れませんでした", e.localizedDescription) } else { self.reload() } } } }
+                DispatchQueue.main.async { if let e { Jobs.error(L("ファイルを受け取れませんでした", "The file could not be received"), e.localizedDescription) } else { self.reload() } } } }
             return !ps.isEmpty
         }
         DispatchQueue.main.async {
@@ -540,19 +541,19 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
     @objc private func viewMenu(_ b: NSButton) { drop(b) { self.fillView($0) } }
     private func drop(_ b: NSButton, _ f: (NSMenu) -> Void) { let m = NSMenu(); f(m); m.popUp(positioning: nil, at: NSPoint(x: 0, y: b.isFlipped ? b.bounds.maxY + 4 : -4), in: b) }
     private func fillNew(_ m: NSMenu) {
-        m.add("フォルダー", symbol: "folder") { self.newFolder(nil) }
-        m.add("テキスト ドキュメント", symbol: "doc.text") { self.newTextFile(nil) }
+        m.add(L("フォルダー", "Folder"), symbol: "folder") { self.newFolder(nil) }
+        m.add(L("テキスト ドキュメント", "Text Document"), symbol: "doc.text") { self.newTextFile(nil) }
     }
     private func fillSort(_ m: NSMenu) {
         for k in SortKey.allCases { m.add(k.title, on: Prefs.sortKey == k) { self.setSort(k, Prefs.sortAscending) } }
         m.line()
-        m.add("昇順", on: Prefs.sortAscending) { self.setSort(Prefs.sortKey, true) }
-        m.add("降順", on: !Prefs.sortAscending) { self.setSort(Prefs.sortKey, false) }
+        m.add(L("昇順", "Ascending"), on: Prefs.sortAscending) { self.setSort(Prefs.sortKey, true) }
+        m.add(L("降順", "Descending"), on: !Prefs.sortAscending) { self.setSort(Prefs.sortKey, false) }
     }
     private func fillView(_ m: NSMenu) {
         for v in ViewMode.allCases { m.add(v.title, symbol: v.symbol, on: list.mode == v) { self.setMode(v) } }
         m.line()
-        for (t, k) in [("ナビゲーション ウィンドウ", "showTree"), ("プレビュー ウィンドウ", "showPreview"), ("ステータス バー", "showStatus"), ("ファイル名拡張子", "showExt"), ("隠しファイル", "showHidden")] {
+        for (t, k) in [(L("ナビゲーション ウィンドウ", "Navigation Pane"), "showTree"), (L("プレビュー ウィンドウ", "Preview Pane"), "showPreview"), (L("ステータス バー", "Status Bar"), "showStatus"), (L("ファイル名拡張子", "File Name Extensions"), "showExt"), (L("隠しファイル", "Hidden Files"), "showHidden")] {
             m.add(t, on: Prefs.flag(k)) { Prefs.toggle(k) }
         }
     }
@@ -560,76 +561,76 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
     func menu(for items: [FileItem]) -> NSMenu {
         let m = NSMenu()
         guard let f = items.first else { // 背景
-            m.submenu("表示", symbol: "square.grid.2x2") { fillView($0) }
-            m.submenu("並べ替え", symbol: "arrow.up.arrow.down") { fillSort($0) }
-            m.add("最新の情報に更新", symbol: "arrow.clockwise") { self.reload() }
+            m.submenu(L("表示", "View"), symbol: "square.grid.2x2") { fillView($0) }
+            m.submenu(L("並べ替え", "Sort"), symbol: "arrow.up.arrow.down") { fillSort($0) }
+            m.add(L("最新の情報に更新", "Refresh"), symbol: "arrow.clockwise") { self.reload() }
             guard let d = location.folder else { return m }
             m.line()
-            if d.path == Trash.home.path { m.add("ごみ箱を空にする", symbol: "trash.slash", enabled: !list.items.isEmpty) { Jobs.shared.emptyTrash(window: self.view.window) }; return m }
-            m.add("貼り付け", symbol: "doc.on.clipboard", enabled: FileClipboard.hasFiles) { self.paste(nil) }
-            m.add("ショートカットを貼り付け", enabled: FileClipboard.hasFiles) { self.pasteShortcut(nil) }
-            if let u = Jobs.shared.undoStack.last { m.add("元に戻す - \(u.title)", symbol: "arrow.uturn.backward") { self.undoOp(nil) } }
+            if d.path == Trash.home.path { m.add(L("ごみ箱を空にする", "Empty Trash"), symbol: "trash.slash", enabled: !list.items.isEmpty) { Jobs.shared.emptyTrash(window: self.view.window) }; return m }
+            m.add(L("貼り付け", "Paste"), symbol: "doc.on.clipboard", enabled: FileClipboard.hasFiles) { self.paste(nil) }
+            m.add(L("ショートカットを貼り付け", "Paste Shortcut"), enabled: FileClipboard.hasFiles) { self.pasteShortcut(nil) }
+            if let u = Jobs.shared.undoStack.last { m.add(L("元に戻す - \(u.title)", "Undo - \(u.title)"), symbol: "arrow.uturn.backward") { self.undoOp(nil) } }
             m.line()
-            m.submenu("新規作成", symbol: "plus.circle") { fillNew($0) }
+            m.submenu(L("新規作成", "New"), symbol: "plus.circle") { fillNew($0) }
             m.line()
-            m.add("ターミナルで開く", symbol: "terminal") { self.terminal(d) }
-            m.add("パスのコピー") { FileClipboard.copyText(d.path) }
+            m.add(L("ターミナルで開く", "Open in Terminal"), symbol: "terminal") { self.terminal(d) }
+            m.add(L("パスのコピー", "Copy as Path")) { FileClipboard.copyText(d.path) }
             m.line()
-            m.add("プロパティ", symbol: "info.circle") { PropertiesWindow.show([d]) }
+            m.add(L("プロパティ", "Properties"), symbol: "info.circle") { PropertiesWindow.show([d]) }
             return m
         }
         let one = items.count == 1, u = items.map(\.url)
         if Trash.contains(f.url) {
-            m.add("元に戻す", symbol: "arrow.uturn.backward", enabled: items.contains { TrashLog.origin($0.url) != nil }) { self.restoreFromTrash(items) }
-            m.add("切り取り", symbol: "scissors") { self.cut(nil) }
-            m.line(); m.add("完全に削除", symbol: "trash") { self.deleteForever(nil) }
-            m.line(); m.add("プロパティ", symbol: "info.circle") { self.showProperties(nil) }
+            m.add(L("元に戻す", "Restore"), symbol: "arrow.uturn.backward", enabled: items.contains { TrashLog.origin($0.url) != nil }) { self.restoreFromTrash(items) }
+            m.add(L("切り取り", "Cut"), symbol: "scissors") { self.cut(nil) }
+            m.line(); m.add(L("完全に削除", "Delete Permanently"), symbol: "trash") { self.deleteForever(nil) }
+            m.line(); m.add(L("プロパティ", "Properties"), symbol: "info.circle") { self.showProperties(nil) }
             return m
         }
-        m.add("開く") { self.open(items, newTab: false) }.attributedTitle = NSAttributedString(string: "開く", attributes: [.font: NSFont.boldSystemFont(ofSize: 0)])
+        m.add(L("開く", "Open")) { self.open(items, newTab: false) }.attributedTitle = NSAttributedString(string: L("開く", "Open"), attributes: [.font: NSFont.boldSystemFont(ofSize: 0)])
         if items.allSatisfy(\.isFolder) {
-            m.add("新しいタブで開く", symbol: "plus.rectangle.on.rectangle") { self.open(items, newTab: true) }
+            m.add(L("新しいタブで開く", "Open in New Tab"), symbol: "plus.rectangle.on.rectangle") { self.open(items, newTab: true) }
             if one {
-                m.add("新しいウィンドウで開く", symbol: "macwindow.badge.plus") { self.openWindow(.folder(f.url.clean)) }
+                m.add(L("新しいウィンドウで開く", "Open in New Window"), symbol: "macwindow.badge.plus") { self.openWindow(.folder(f.url.clean)) }
                 let pinned = Prefs.pinned.contains { $0.path == f.url.path }
-                m.add(pinned ? "クイック アクセスからピン留めを外す" : "クイック アクセスにピン留めする", symbol: "pin") { pinned ? Prefs.pinned.removeAll { $0.path == f.url.path } : Prefs.pinned.append(f.url.clean) }
-                m.add("ターミナルで開く", symbol: "terminal") { self.terminal(f.url) }
+                m.add(pinned ? L("クイック アクセスからピン留めを外す", "Unpin from Quick Access") : L("クイック アクセスにピン留めする", "Pin to Quick Access"), symbol: "pin") { pinned ? Prefs.pinned.removeAll { $0.path == f.url.path } : Prefs.pinned.append(f.url.clean) }
+                m.add(L("ターミナルで開く", "Open in Terminal"), symbol: "terminal") { self.terminal(f.url) }
             }
         } else {
-            if one && f.isPackage { m.add("パッケージの内容を表示", symbol: "shippingbox") { self.go(.folder(f.url.clean)) } }
-            if !f.isPackage { m.submenu("プログラムから開く", symbol: "arrow.up.forward.app") { openWith($0, u) } }
+            if one && f.isPackage { m.add(L("パッケージの内容を表示", "Show Package Contents"), symbol: "shippingbox") { self.go(.folder(f.url.clean)) } }
+            if !f.isPackage { m.submenu(L("プログラムから開く", "Open With"), symbol: "arrow.up.forward.app") { openWith($0, u) } }
         }
-        if case .search = location, one { m.add("ファイルの場所を開く", symbol: "folder") { self.go(.folder(f.url.deletingLastPathComponent().clean), select: [f.url.path]) } }
+        if case .search = location, one { m.add(L("ファイルの場所を開く", "Open File Location"), symbol: "folder") { self.go(.folder(f.url.deletingLastPathComponent().clean), select: [f.url.path]) } }
         m.line()
-        m.add("プレビュー (クイックルック)", symbol: "eye") { self.quickLook() }
-        m.add("共有…", symbol: "square.and.arrow.up") { self.share(u) }
-        if items.allSatisfy({ Archive.canExtract($0.url) }) { m.add("すべて展開", symbol: "archivebox") { self.extractAll(nil) } }
-        m.add("ZIP ファイルに圧縮する", symbol: "doc.zipper") { self.compress(nil) }
+        m.add(L("プレビュー (クイックルック)", "Preview (Quick Look)"), symbol: "eye") { self.quickLook() }
+        m.add(L("共有…", "Share…"), symbol: "square.and.arrow.up") { self.share(u) }
+        if items.allSatisfy({ Archive.canExtract($0.url) }) { m.add(L("すべて展開", "Extract All"), symbol: "archivebox") { self.extractAll(nil) } }
+        m.add(L("ZIP ファイルに圧縮する", "Compress to ZIP File"), symbol: "doc.zipper") { self.compress(nil) }
         m.line()
-        m.add("切り取り", symbol: "scissors") { self.cut(nil) }
-        m.add("コピー", symbol: "doc.on.doc") { self.copy(nil) }
-        if one && f.isFolder { m.add("貼り付け", symbol: "doc.on.clipboard", enabled: FileClipboard.hasFiles) { self.paste(into: f.url, move: false) } }
-        m.add("パスのコピー") { self.copyPath(nil) }
+        m.add(L("切り取り", "Cut"), symbol: "scissors") { self.cut(nil) }
+        m.add(L("コピー", "Copy"), symbol: "doc.on.doc") { self.copy(nil) }
+        if one && f.isFolder { m.add(L("貼り付け", "Paste"), symbol: "doc.on.clipboard", enabled: FileClipboard.hasFiles) { self.paste(into: f.url, move: false) } }
+        m.add(L("パスのコピー", "Copy as Path")) { self.copyPath(nil) }
         m.line()
-        m.add("ショートカットの作成", symbol: "arrow.up.right.square") { self.makeShortcuts(u, in: self.location.folder ?? f.url.deletingLastPathComponent()) }
-        m.add("削除", symbol: "trash") { self.deleteItem(nil) }
-        m.add("名前の変更", symbol: "character.cursor.ibeam") { self.renameItem(nil) }
-        m.add("名前の一括変更…", symbol: "textformat.123") { self.batchRename(nil) }
+        m.add(L("ショートカットの作成", "Create Shortcut"), symbol: "arrow.up.right.square") { self.makeShortcuts(u, in: self.location.folder ?? f.url.deletingLastPathComponent()) }
+        m.add(L("削除", "Delete"), symbol: "trash") { self.deleteItem(nil) }
+        m.add(L("名前の変更", "Rename"), symbol: "character.cursor.ibeam") { self.renameItem(nil) }
+        m.add(L("名前の一括変更…", "Batch Rename…"), symbol: "textformat.123") { self.batchRename(nil) }
         m.line()
-        m.add("プロパティ", symbol: "info.circle") { self.showProperties(nil) }
+        m.add(L("プロパティ", "Properties"), symbol: "info.circle") { self.showProperties(nil) }
         return m
     }
     private func openWith(_ m: NSMenu, _ u: [URL]) {
         let def = NSWorkspace.shared.urlForApplication(toOpen: u[0])
         var apps = NSWorkspace.shared.urlsForApplications(toOpen: u[0])
         if let d = def { apps.removeAll { $0 == d }; apps.insert(d, at: 0) }
-        func run(_ a: URL) { NSWorkspace.shared.open(u, withApplicationAt: a, configuration: NSWorkspace.OpenConfiguration()) { _, e in if let e { DispatchQueue.main.async { Jobs.error("開けません", e.localizedDescription) } } } }
+        func run(_ a: URL) { NSWorkspace.shared.open(u, withApplicationAt: a, configuration: NSWorkspace.OpenConfiguration()) { _, e in if let e { DispatchQueue.main.async { Jobs.error(L("開けません", "The item could not be opened"), e.localizedDescription) } } } }
         for a in apps.prefix(25) {
-            let i = m.add(Location.name(of: a) + (a == def ? " (既定)" : "")) { run(a) }
+            let i = m.add(Location.name(of: a) + (a == def ? L(" (既定)", " (default)") : "")) { run(a) }
             let im = Icons.icon(path: a.path).copy() as! NSImage; im.size = NSSize(width: 16, height: 16); i.image = im
         }
         m.line()
-        m.add("別のプログラムを選択…") {
+        m.add(L("別のプログラムを選択…", "Choose Another App…")) {
             let p = NSOpenPanel(); p.directoryURL = URL(fileURLWithPath: "/Applications"); p.allowedContentTypes = [.application]
             if p.runModal() == .OK, let a = p.url { run(a) }
         }
@@ -637,24 +638,24 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
     /// ツリーと PC 画面のフォルダー用メニュー
     private func folderMenu(_ u: URL) -> NSMenu {
         let m = NSMenu(), c = u.clean
-        m.add("開く") { self.go(.folder(c)) }
-        m.add("新しいタブで開く", symbol: "plus.rectangle.on.rectangle") { self.openTab(.folder(c)) }
-        m.add("新しいウィンドウで開く", symbol: "macwindow.badge.plus") { self.openWindow(.folder(c)) }
+        m.add(L("開く", "Open")) { self.go(.folder(c)) }
+        m.add(L("新しいタブで開く", "Open in New Tab"), symbol: "plus.rectangle.on.rectangle") { self.openTab(.folder(c)) }
+        m.add(L("新しいウィンドウで開く", "Open in New Window"), symbol: "macwindow.badge.plus") { self.openWindow(.folder(c)) }
         let pinned = Prefs.pinned.contains { $0.path == c.path }
-        m.add(pinned ? "クイック アクセスからピン留めを外す" : "クイック アクセスにピン留めする", symbol: "pin") { pinned ? Prefs.pinned.removeAll { $0.path == c.path } : Prefs.pinned.append(c) }
+        m.add(pinned ? L("クイック アクセスからピン留めを外す", "Unpin from Quick Access") : L("クイック アクセスにピン留めする", "Pin to Quick Access"), symbol: "pin") { pinned ? Prefs.pinned.removeAll { $0.path == c.path } : Prefs.pinned.append(c) }
         m.line()
-        m.add("コピー", symbol: "doc.on.doc") { FileClipboard.write([c], cut: false) }
-        m.add("貼り付け", symbol: "doc.on.clipboard", enabled: FileClipboard.hasFiles) { self.paste(into: c, move: false) }
-        m.add("パスのコピー") { FileClipboard.copyText(c.path) }
-        m.add("ターミナルで開く", symbol: "terminal") { self.terminal(c) }
+        m.add(L("コピー", "Copy"), symbol: "doc.on.doc") { FileClipboard.write([c], cut: false) }
+        m.add(L("貼り付け", "Paste"), symbol: "doc.on.clipboard", enabled: FileClipboard.hasFiles) { self.paste(into: c, move: false) }
+        m.add(L("パスのコピー", "Copy as Path")) { FileClipboard.copyText(c.path) }
+        m.add(L("ターミナルで開く", "Open in Terminal"), symbol: "terminal") { self.terminal(c) }
         if c.deletingLastPathComponent().path == "/Volumes" {
             m.line()
-            m.add("取り出し", symbol: "eject") {
-                DispatchQueue.global().async { do { try NSWorkspace.shared.unmountAndEjectDevice(at: c) } catch { DispatchQueue.main.async { Jobs.error("“\(c.lastPathComponent)” を取り出せません", error.localizedDescription) } } }
+            m.add(L("取り出し", "Eject"), symbol: "eject") {
+                DispatchQueue.global().async { do { try NSWorkspace.shared.unmountAndEjectDevice(at: c) } catch { DispatchQueue.main.async { Jobs.error(L("“\(c.lastPathComponent)” を取り出せません", "“\(c.lastPathComponent)” could not be ejected"), error.localizedDescription) } } }
             }
         }
         m.line()
-        m.add("プロパティ", symbol: "info.circle") { PropertiesWindow.show([c]) }
+        m.add(L("プロパティ", "Properties"), symbol: "info.circle") { PropertiesWindow.show([c]) }
         return m
     }
     private func share(_ u: [URL]) {
@@ -770,7 +771,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
 extension Browser: NSMenuItemValidation, NSMenuDelegate {
     func validateMenuItem(_ i: NSMenuItem) -> Bool {
         if i.action == #selector(menuMode(_:)) { i.state = list.mode.rawValue == i.tag ? .on : .off; return location != .pc }
-        if i.action == #selector(undoOp(_:)), textEditor() == nil { i.title = "元に戻す" + (Jobs.shared.undoStack.last.map { " - " + $0.title } ?? "") }
+        if i.action == #selector(undoOp(_:)), textEditor() == nil { i.title = L("元に戻す", "Undo") + (Jobs.shared.undoStack.last.map { " - " + $0.title } ?? "") }
         return validate(i.action)
     }
     /// 戻る／進むボタンの右クリックで履歴一覧

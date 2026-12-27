@@ -1,4 +1,5 @@
 import Foundation
+import RenameCore
 
 public enum Naming {
     public static func exists(_ url: URL) -> Bool { Posix.lstatOf(url.path) != nil }
@@ -34,7 +35,7 @@ public enum Naming {
     /// 同じフォルダーへの貼り付け: 「a - コピー.txt」「a - コピー (2).txt」…
     public static func copyName(in dir: URL, name: String, isFolder: Bool) -> URL {
         let (stem, ext) = split(name, isFolder: isFolder)
-        return unique(in: dir, name: join(stem + " - コピー", ext), isFolder: isFolder)
+        return unique(in: dir, name: join(stem + L(" - コピー", " - Copy"), ext), isFolder: isFolder)
     }
 
     /// Finder と同じく、画面上の "/" はディスク上では ":" になる。
@@ -42,10 +43,10 @@ public enum Naming {
     public static func shownName(_ disk: String) -> String { disk.replacingOccurrences(of: ":", with: "/") }
 
     public static func validate(_ shown: String) -> String? {
-        if shown.trimmingCharacters(in: .whitespaces).isEmpty { return "ファイル名を入力してください。" }
-        if shown == "." || shown == ".." { return "この名前は使用できません。" }
-        if shown.contains("\0") || shown.contains("\n") { return "ファイル名に使用できない文字が含まれています。" }
-        if shown.utf8.count > 255 && shown.utf16.count > 255 { return "ファイル名が長すぎます。" }
+        if shown.trimmingCharacters(in: .whitespaces).isEmpty { return L("ファイル名を入力してください。", "Enter a file name.") }
+        if shown == "." || shown == ".." { return L("この名前は使用できません。", "This name cannot be used.") }
+        if shown.contains("\0") || shown.contains("\n") { return L("ファイル名に使用できない文字が含まれています。", "The file name contains characters that cannot be used.") }
+        if shown.utf8.count > 255 && shown.utf16.count > 255 { return L("ファイル名が長すぎます。", "The file name is too long.") }
         return nil
     }
 }

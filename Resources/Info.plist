@@ -7,23 +7,23 @@
 <key>CFBundleExecutable</key><string>MacExplorer</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.2.0</string>
-<key>CFBundleVersion</key><string>5</string>
-<key>CFBundleDevelopmentRegion</key><string>ja</string>
-<key>CFBundleLocalizations</key><array><string>ja</string></array>
+<key>CFBundleShortVersionString</key><string>1.3.0</string>
+<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>ja</string><string>en</string></array>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 <key>LSArchitecturePriority</key><array><string>arm64</string></array>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
-<key>NSDesktopFolderUsageDescription</key><string>デスクトップのファイルを表示・操作するために使用します。</string>
-<key>NSDocumentsFolderUsageDescription</key><string>書類フォルダーのファイルを表示・操作するために使用します。</string>
-<key>NSDownloadsFolderUsageDescription</key><string>ダウンロードフォルダーのファイルを表示・操作するために使用します。</string>
-<key>NSFileProviderDomainUsageDescription</key><string>OneDrive や Google Drive などのファイルを表示・操作するために使用します。</string>
-<key>NSRemovableVolumesUsageDescription</key><string>外付けドライブのファイルを表示・操作するために使用します。</string>
-<key>NSNetworkVolumesUsageDescription</key><string>ネットワークドライブのファイルを表示・操作するために使用します。</string>
+<key>NSDesktopFolderUsageDescription</key><string>Used to show and work with files on the desktop.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Used to show and work with files in the Documents folder.</string>
+<key>NSDownloadsFolderUsageDescription</key><string>Used to show and work with files in the Downloads folder.</string>
+<key>NSFileProviderDomainUsageDescription</key><string>Used to show and work with files in OneDrive, Google Drive and other cloud drives.</string>
+<key>NSRemovableVolumesUsageDescription</key><string>Used to show and work with files on external drives.</string>
+<key>NSNetworkVolumesUsageDescription</key><string>Used to show and work with files on network drives.</string>
 <key>CFBundleDocumentTypes</key><array><dict>
-<key>CFBundleTypeName</key><string>フォルダー</string>
+<key>CFBundleTypeName</key><string>Folder</string>
 <key>CFBundleTypeRole</key><string>Viewer</string>
 <key>LSHandlerRank</key><string>Alternate</string>
 <key>LSItemContentTypes</key><array><string>public.folder</string><string>public.volume</string></array>

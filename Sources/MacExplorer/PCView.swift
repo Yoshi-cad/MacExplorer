@@ -1,4 +1,5 @@
 import AppKit
+import RenameCore
 import ExplorerCore
 
 /// 「PC」: よく使うフォルダーと、空き容量バー付きのドライブ一覧
@@ -41,10 +42,10 @@ final class PCView: NSScrollView {
             let ts = u.map { u -> DriveTile in let t = DriveTile(u, drive: drive); t.pc = self; t.selected = u == keep; body.addSubview(t); return t }
             heads.append((l, ts)); tiles += ts
         }
-        section("フォルダー", folders, false)
+        section(L("フォルダー", "Folders"), folders, false)
         let cloud = CloudDrives.all().map(\.url.clean)
-        if !cloud.isEmpty { section("クラウド ドライブ", cloud, false) }
-        section("デバイスとドライブ", Lister.volumes(), true)
+        if !cloud.isEmpty { section(L("クラウド ドライブ", "Cloud Drives"), cloud, false) }
+        section(L("デバイスとドライブ", "Devices and Drives"), Lister.volumes(), true)
         tile()
     }
     override func tile() {
@@ -123,7 +124,7 @@ final class DriveTile: NSView {
         let bar = NSRect(x: 62, y: 28, width: w, height: 12), used = CGFloat(total - free) / CGFloat(total)
         NSColor.quaternaryLabelColor.setFill(); bar.fill()
         (used > 0.9 ? NSColor.systemRed : NSColor.systemBlue).setFill(); NSRect(x: bar.minX, y: bar.minY, width: bar.width * min(1, max(0, used)), height: 12).fill()
-        ("空き領域 \(Fmt.bytes(free)) / \(Fmt.bytes(total))" as NSString).draw(in: NSRect(x: 62, y: 43, width: w, height: 15),
+        (L("空き領域 \(Fmt.bytes(free)) / \(Fmt.bytes(total))", "\(Fmt.bytes(free)) free of \(Fmt.bytes(total))") as NSString).draw(in: NSRect(x: 62, y: 43, width: w, height: 15),
             withAttributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: p])
     }
     override func draggingEntered(_ i: NSDraggingInfo) -> NSDragOperation { hover = true; return DropRules.operation(i, to: url) }

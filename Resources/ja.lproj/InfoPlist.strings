@@ -1,0 +1,7 @@
+"NSDesktopFolderUsageDescription" = "デスクトップのファイルを表示・操作するために使用します。";
+"NSDocumentsFolderUsageDescription" = "書類フォルダーのファイルを表示・操作するために使用します。";
+"NSDownloadsFolderUsageDescription" = "ダウンロードフォルダーのファイルを表示・操作するために使用します。";
+"NSFileProviderDomainUsageDescription" = "OneDrive や Google Drive などのファイルを表示・操作するために使用します。";
+"NSRemovableVolumesUsageDescription" = "外付けドライブのファイルを表示・操作するために使用します。";
+"NSNetworkVolumesUsageDescription" = "ネットワークドライブのファイルを表示・操作するために使用します。";
+"Folder" = "フォルダー";

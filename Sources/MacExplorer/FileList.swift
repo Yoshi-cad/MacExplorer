@@ -1,4 +1,5 @@
 import AppKit
+import RenameCore
 import ExplorerCore
 import QuickLookThumbnailing
 
@@ -23,7 +24,7 @@ final class FileListController: NSViewController, NSTableViewDataSource, NSTable
     private let tableScroll = NSScrollView(), gridScroll = NSScrollView()
     private let layout = NSCollectionViewFlowLayout()
     private let message = NSTextField(wrappingLabelWithString: "")
-    private let messageButton = NSButton(title: "フルディスクアクセスの設定を開く", target: nil, action: nil)
+    private let messageButton = NSButton(title: L("フルディスクアクセスの設定を開く", "Open Full Disk Access Settings"), target: nil, action: nil)
     private var showLocation = false
     private var renaming: (item: FileItem, field: NSTextField)?
     private var deferred: (() -> Void)?
@@ -43,7 +44,7 @@ final class FileListController: NSViewController, NSTableViewDataSource, NSTable
         table.columnAutoresizingStyle = .noColumnAutoresizing
         table.autosaveName = "details"
         for k in SortKey.allCases { addColumn(k.rawValue, k.title) }
-        addColumn("location", "フォルダーのパス")
+        addColumn("location", L("フォルダーのパス", "Folder Path"))
         table.tableColumn(withIdentifier: .init("created"))?.isHidden = true
         table.autosaveTableColumns = true
         table.tableColumn(withIdentifier: .init("location"))?.isHidden = true

@@ -1,4 +1,5 @@
 import AppKit
+import RenameCore
 import ExplorerCore
 
 /// プロパティ ダイアログ
@@ -6,7 +7,7 @@ final class PropertiesWindow: NSObject, NSWindowDelegate {
     private static var open: Set<PropertiesWindow> = []
     private let urls: [URL]
     private let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: true)
-    private let sizeLabel = NSTextField(labelWithString: "計算中…"), countLabel = NSTextField(labelWithString: "計算中…")
+    private let sizeLabel = NSTextField(labelWithString: L("計算中…", "Calculating…")), countLabel = NSTextField(labelWithString: L("計算中…", "Calculating…"))
     private var stop = false
     private var lockBox: NSButton!, hideBox: NSButton!
 
@@ -16,7 +17,7 @@ final class PropertiesWindow: NSObject, NSWindowDelegate {
         urls = u
         super.init()
         let items = u.map { FileItem($0, showExtensions: true) }, f = items[0], one = u.count == 1
-        window.title = (one ? f.shown : "\(u.count) 個の項目") + " のプロパティ"
+        window.title = L("\(one ? f.shown : "\(u.count) 個の項目") のプロパティ", "\(one ? f.shown : counted(u.count, "item")) Properties")
         window.isReleasedWhenClosed = false; window.delegate = self
         let icon = NSImageView(image: Icons.icon(path: f.url.path)); icon.widthAnchor.constraint(equalToConstant: 48).isActive = true; icon.heightAnchor.constraint(equalToConstant: 48).isActive = true
         icon.imageScaling = .scaleProportionallyUpOrDown
@@ -26,21 +27,21 @@ final class PropertiesWindow: NSObject, NSWindowDelegate {
             l.preferredMaxLayoutWidth = 290; l.widthAnchor.constraint(equalToConstant: 290).isActive = true; return l
         }
         func row(_ k: String, _ v: NSView) { let l = NSTextField(labelWithString: k); l.textColor = .secondaryLabelColor; rows.append([l, v]) }
-        let title = text(one ? Naming.shownName(f.url.lastPathComponent) : "\(u.count) 個の項目"); title.font = .systemFont(ofSize: 14, weight: .semibold)
+        let title = text(one ? Naming.shownName(f.url.lastPathComponent) : L("\(u.count) 個の項目", "\(counted(u.count, "item"))")); title.font = .systemFont(ofSize: 14, weight: .semibold)
         rows.append([icon, title])
-        row("種類:", text(Set(items.map(\.kind)).count == 1 ? f.kind : "複数の種類"))
-        row("場所:", text(f.url.deletingLastPathComponent().path))
-        if one, f.isSymlink, let t = try? FileManager.default.destinationOfSymbolicLink(atPath: f.url.path) { row("リンク先:", text(t)) }
-        if one, f.isAlias, let t = try? URL(resolvingAliasFileAt: f.url, options: [.withoutUI, .withoutMounting]) { row("リンク先:", text(t.path)) }
-        if one, !f.isFolder, let app = NSWorkspace.shared.urlForApplication(toOpen: f.url) { row("プログラム:", text(Location.name(of: app))) }
-        row("サイズ:", sizeLabel); row("内容:", countLabel)
+        row(L("種類:", "Type:"), text(Set(items.map(\.kind)).count == 1 ? f.kind : L("複数の種類", "Multiple types")))
+        row(L("場所:", "Location:"), text(f.url.deletingLastPathComponent().path))
+        if one, f.isSymlink, let t = try? FileManager.default.destinationOfSymbolicLink(atPath: f.url.path) { row(L("リンク先:", "Original:"), text(t)) }
+        if one, f.isAlias, let t = try? URL(resolvingAliasFileAt: f.url, options: [.withoutUI, .withoutMounting]) { row(L("リンク先:", "Original:"), text(t.path)) }
+        if one, !f.isFolder, let app = NSWorkspace.shared.urlForApplication(toOpen: f.url) { row(L("プログラム:", "Opens with:"), text(Location.name(of: app))) }
+        row(L("サイズ:", "Size:"), sizeLabel); row(L("内容:", "Contents:"), countLabel)
         if one {
             func d(_ x: Date?) -> String { x.map { DateFormatter.localizedString(from: $0, dateStyle: .long, timeStyle: .medium) } ?? "-" }
-            row("作成日時:", text(d(f.created))); row("更新日時:", text(d(f.modified)))
+            row(L("作成日時:", "Created:"), text(d(f.created))); row(L("更新日時:", "Modified:"), text(d(f.modified)))
             if let a = try? FileManager.default.attributesOfItem(atPath: f.url.path) {
                 let m = (a[.posixPermissions] as? NSNumber)?.intValue ?? 0
                 let s = (0..<9).map { i in m & (1 << (8 - i)) != 0 ? ["r", "w", "x"][i % 3] : "-" }.joined()
-                row("アクセス許可:", text("\(a[.ownerAccountName] as? String ?? "?") : \(a[.groupOwnerAccountName] as? String ?? "?")　\(s) (\(String(m, radix: 8)))"))
+                row(L("アクセス許可:", "Permissions:"), text("\(a[.ownerAccountName] as? String ?? "?") : \(a[.groupOwnerAccountName] as? String ?? "?")　\(s) (\(String(m, radix: 8)))"))
             }
         }
         let vals = u.map { try? $0.resourceValues(forKeys: [.isUserImmutableKey, .isHiddenKey]) }
@@ -48,13 +49,13 @@ final class PropertiesWindow: NSObject, NSWindowDelegate {
             let b = NSButton(checkboxWithTitle: t, target: self, action: #selector(attr)); b.allowsMixedState = on > 0 && on < u.count
             b.state = on == 0 ? .off : on == u.count ? .on : .mixed; return b
         }
-        lockBox = check("読み取り専用 (ロック)", vals.filter { $0?.isUserImmutable ?? false }.count)
-        hideBox = check("隠しファイル", vals.filter { $0?.isHidden ?? false }.count)
+        lockBox = check(L("読み取り専用 (ロック)", "Read-only (locked)"), vals.filter { $0?.isUserImmutable ?? false }.count)
+        hideBox = check(L("隠しファイル", "Hidden Files"), vals.filter { $0?.isHidden ?? false }.count)
         hideBox.isEnabled = !u.contains { $0.lastPathComponent.hasPrefix(".") }
-        row("属性:", NSStackView(views: [lockBox, hideBox]))
+        row(L("属性:", "Attributes:"), NSStackView(views: [lockBox, hideBox]))
         let g = NSGridView(views: rows); g.rowSpacing = 9; g.columnSpacing = 12
         g.row(at: 0).yPlacement = .center
-        let ok = NSButton(title: "閉じる", target: window, action: #selector(NSWindow.performClose(_:))); ok.keyEquivalent = "\r"
+        let ok = NSButton(title: L("閉じる", "Close"), target: window, action: #selector(NSWindow.performClose(_:))); ok.keyEquivalent = "\r"
         let s = NSStackView(views: [g, ok]); s.orientation = .vertical; s.alignment = .trailing; s.spacing = 16
         let box = NSView(); s.translatesAutoresizingMaskIntoConstraints = false; box.addSubview(s)
         NSLayoutConstraint.activate([s.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 20), box.trailingAnchor.constraint(equalTo: s.trailingAnchor, constant: 20),
@@ -67,7 +68,7 @@ final class PropertiesWindow: NSObject, NSWindowDelegate {
         for u in urls {
             var v = URLResourceValues(), x = u
             if b === lockBox { v.isUserImmutable = b.state == .on } else { v.isHidden = b.state == .on }
-            do { try x.setResourceValues(v) } catch { Jobs.error("属性を変更できません", error.localizedDescription); b.state = b.state == .on ? .off : .on; return }
+            do { try x.setResourceValues(v) } catch { Jobs.error(L("属性を変更できません", "The attributes could not be changed"), error.localizedDescription); b.state = b.state == .on ? .off : .on; return }
         }
         NotificationCenter.default.post(name: Jobs.finished, object: nil)
     }
@@ -76,7 +77,7 @@ final class PropertiesWindow: NSObject, NSWindowDelegate {
             var bytes: Int64 = 0, disk: Int64 = 0, files = 0, dirs = 0, last = Date()
             let keys: Set<URLResourceKey> = [.isDirectoryKey, .fileSizeKey, .totalFileAllocatedSizeKey]
             func show(_ end: Bool) {
-                let s = "\(Fmt.bytes(bytes)) (\(NumberFormatter.localizedString(from: NSNumber(value: bytes), number: .decimal)) バイト)、ディスク上 \(Fmt.bytes(disk))", c = "ファイル \(files) 個、フォルダー \(dirs) 個"
+                let s = L("\(Fmt.bytes(bytes)) (\(NumberFormatter.localizedString(from: NSNumber(value: bytes), number: .decimal)) バイト)、ディスク上 \(Fmt.bytes(disk))", "\(Fmt.bytes(bytes)) (\(NumberFormatter.localizedString(from: NSNumber(value: bytes), number: .decimal)) bytes), \(Fmt.bytes(disk)) on disk"), c = L("ファイル \(files) 個、フォルダー \(dirs) 個", "\(counted(files, "file")), \(counted(dirs, "folder"))")
                 DispatchQueue.main.async { self.sizeLabel.stringValue = s + (end ? "" : " …"); self.countLabel.stringValue = c }
             }
             func add(_ u: URL, count: Bool) {

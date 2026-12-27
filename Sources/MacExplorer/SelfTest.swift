@@ -1,10 +1,12 @@
 #if DEBUG
 import AppKit
 import ExplorerCore
+import RenameCore
 
 /// 実ウィンドウにキーイベントを流す結合テスト。 MX_SELFTEST=1 MX_PASTEBOARD=mxtest swift run MacExplorer
 @MainActor enum SelfTest {
     static var failed = 0
+    static let copied = L("a1 - コピー.txt", "a1 - Copy.txt")
     static func check(_ ok: Bool, _ name: String) { print((ok ? "ok   " : "FAIL ") + name); if !ok { failed += 1 }; fflush(stdout) }
     static func wait(_ name: String, _ f: () -> Bool) async {
         let end = Date().addingTimeInterval(5)
@@ -62,22 +64,22 @@ import ExplorerCore
             m.performActionForItem(at: 1); check(editor?.selectedRange() == all, "  右クリックでアドレスの編集"); b.focusList()
         }
         pick("a1.txt"); key(8, "c", .control); key(9, "v", .control)
-        await wait("Ctrl+C/V 同じフォルダーへ複製し選択") { sel() == ["a1 - コピー.txt"] }
+        await wait("Ctrl+C/V 同じフォルダーへ複製し選択") { sel() == [copied] }
         key(6, "z", .control)
-        await wait("Ctrl+Z コピーの取り消し") { !names(root).contains("a1 - コピー.txt") && !shown().contains("a1 - コピー.txt") }
+        await wait("Ctrl+Z コピーの取り消し") { !names(root).contains(copied) && !shown().contains(copied) }
         key(16, "y", .control)
-        await wait("Ctrl+Y やり直し") { names(root).contains("a1 - コピー.txt") && sel() == ["a1 - コピー.txt"] }
+        await wait("Ctrl+Y やり直し") { names(root).contains(copied) && sel() == [copied] }
         key(117)
-        await wait("Del でごみ箱へ") { !names(root).contains("a1 - コピー.txt") }
+        await wait("Del でごみ箱へ") { !names(root).contains(copied) }
         key(6, "z", .control)
-        await wait("Ctrl+Z 削除の取り消し") { names(root).contains("a1 - コピー.txt") }
-        await wait("復元後の一覧") { shown().contains("a1 - コピー.txt") }
-        pick("a1 - コピー.txt"); key(7, "x", .control); check(FileClipboard.isCut(root.appendingPathComponent("a1 - コピー.txt")), "Ctrl+X 切り取り表示")
+        await wait("Ctrl+Z 削除の取り消し") { names(root).contains(copied) }
+        await wait("復元後の一覧") { shown().contains(copied) }
+        pick(copied); key(7, "x", .control); check(FileClipboard.isCut(root.appendingPathComponent(copied)), "Ctrl+X 切り取り表示")
         pick("sub"); key(36, "\r")
         await wait("Enter でフォルダーを開く") { b.location == .folder(sub) && b.list.items.isEmpty }
         key(9, "v", .control)
-        await wait("Ctrl+V で移動") { names(sub) == ["a1 - コピー.txt"] && !names(root).contains("a1 - コピー.txt") }
-        await wait("移動後に選択") { sel() == ["a1 - コピー.txt"] }
+        await wait("Ctrl+V で移動") { names(sub) == [copied] && !names(root).contains(copied) }
+        await wait("移動後に選択") { sel() == [copied] }
         check(!FileClipboard.hasFiles, "移動後は切り取り状態を解除")
         key(51, "\u{7f}"); await wait("Backspace で戻る") { b.location == .folder(root) && sel() == ["sub"] }
         key(124, "", .option); await wait("Alt+→ で進む") { b.location == .folder(sub) }
@@ -115,7 +117,7 @@ import ExplorerCore
             try! fm.removeItem(at: dir); await wait("  片付け") { !shown().contains("一括") }
         }
         key(45, "n", [.control, .shift])
-        await wait("Ctrl+Shift+N 新規フォルダーと名前入力") { b.list.isRenaming && names(root).contains("新しいフォルダー") }
+        await wait("Ctrl+Shift+N 新規フォルダーと名前入力") { b.list.isRenaming && names(root).contains(L("新しいフォルダー", "New Folder")) }
         (w.firstResponder as? NSTextView)?.doCommand(by: #selector(NSResponder.cancelOperation(_:))); check(!b.list.isRenaming, "Esc で名前の変更を中止")
         for (i, code) in [18, 19, 20, 21, 23, 22].enumerated() {
             key(UInt16(code), "\(i + 1)", [.control, .shift]); check(b.list.mode.rawValue == i, "Ctrl+Shift+\(i + 1) 表示方法")
@@ -144,11 +146,11 @@ import ExplorerCore
         key(0, "a", .control); check(sel().count == b.list.items.count, "Ctrl+A すべて選択")
         key(8, "c", []); check(sel() == ["c10.log"], "文字キーで項目へ移動")
         b.sort(by: .size); await wait("サイズ順") { shown().last == "a1x.txt" || shown().filter { $0.contains(".") }.first == "a1x.txt" }
-        check(shown().first == "sub" || shown().first == "新しいフォルダー", "フォルダーが先頭")
+        check(shown().first == "sub" || shown().first == L("新しいフォルダー", "New Folder"), "フォルダーが先頭")
         b.sort(by: .name)
         try! Data().write(to: root.appendingPathComponent("外部.txt")); await wait("外部での作成を自動反映") { shown().contains("外部.txt") }
-        b.go(.search(root, "*.txt")); await wait("ワイルドカード検索(サブフォルダー含む)") { Set(shown()) == ["a1.txt", "a1x.txt", "外部.txt", "a1 - コピー.txt"] }
-        b.go(.search(root, "コピー")); await wait("日本語の部分一致検索") { shown() == ["a1 - コピー.txt"] }
+        b.go(.search(root, "*.txt")); await wait("ワイルドカード検索(サブフォルダー含む)") { Set(shown()) == ["a1.txt", "a1x.txt", "外部.txt", copied] }
+        b.go(.search(root, L("コピー", "Copy"))); await wait("日本語の部分一致検索") { shown() == [copied] }
         b.goText("\"\(sub.path)\""); await wait("アドレスに引用符付きパス") { b.location == .folder(sub) }
         b.goText(".."); await wait("相対パス") { b.location == .folder(root) }
         await wait("一覧") { shown().contains("a1.txt") }

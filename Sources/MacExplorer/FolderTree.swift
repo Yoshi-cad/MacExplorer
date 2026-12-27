@@ -1,4 +1,5 @@
 import AppKit
+import RenameCore
 import ExplorerCore
 
 extension CloudDrives { static let changed = Notification.Name("MXCloudChanged") }
@@ -57,13 +58,13 @@ final class FolderTree: NSViewController, NSOutlineViewDataSource, NSOutlineView
     private func rebuild() {
         let expanded = roots.isEmpty ? nil : Set((0..<outline.numberOfRows).compactMap { r -> String? in
             guard let n = outline.item(atRow: r) as? Node, outline.isItemExpanded(n) else { return nil }; return id(n) })
-        let quick = Node(.quick, nil, "クイック アクセス", nil), pc = Node(.pc, nil, "PC", nil)
+        let quick = Node(.quick, nil, L("クイック アクセス", "Quick Access"), nil), pc = Node(.pc, nil, "PC", nil)
         quick.children = Prefs.pinned.filter { Naming.exists($0) }.map { Node(.folder, $0, Location.name(of: $0), quick) }
         let home = FileManager.default.homeDirectoryForCurrentUser
         pc.children = [Node(.folder, home, Location.name(of: home), pc)]
         pc.children! += CloudDrives.all().map { Node(.folder, $0.url.clean, $0.name, pc) }
         pc.children! += Lister.volumes().map { Node(.folder, $0, Location.name(of: $0), pc) }
-        roots = [quick, pc, Node(.trash, Trash.home, "ごみ箱", nil)]
+        roots = [quick, pc, Node(.trash, Trash.home, L("ごみ箱", "Trash"), nil)]
         syncing = true
         outline.reloadData()
         if let e = expanded { restore(roots, e) } else { outline.expandItem(quick); outline.expandItem(pc) }
@@ -187,16 +188,16 @@ final class FolderTree: NSViewController, NSOutlineViewDataSource, NSOutlineView
         switch n.kind {
         case .quick: return nil
         case .trash:
-            let m = NSMenu(); m.add("開く") { self.onOpen?(.folder(Trash.home), false) }; m.line()
-            m.add("ごみ箱を空にする", symbol: "trash.slash") { Jobs.shared.emptyTrash(window: self.view.window) }; return m
-        case .pc: let m = NSMenu(); m.add("開く") { self.onOpen?(.pc, false) }; return m
+            let m = NSMenu(); m.add(L("開く", "Open")) { self.onOpen?(.folder(Trash.home), false) }; m.line()
+            m.add(L("ごみ箱を空にする", "Empty Trash"), symbol: "trash.slash") { Jobs.shared.emptyTrash(window: self.view.window) }; return m
+        case .pc: let m = NSMenu(); m.add(L("開く", "Open")) { self.onOpen?(.pc, false) }; return m
         case .folder:
             let m = onFileMenu?(n.url!) ?? NSMenu()
             if n.pinned {
                 m.line()
                 let list = Prefs.pinned, i = list.firstIndex { $0.path == n.url!.path } ?? 0
-                m.add("上へ移動", enabled: i > 0) { var l = list; l.swapAt(i, i - 1); Prefs.pinned = l }
-                m.add("下へ移動", enabled: i < list.count - 1) { var l = list; l.swapAt(i, i + 1); Prefs.pinned = l }
+                m.add(L("上へ移動", "Move Up"), enabled: i > 0) { var l = list; l.swapAt(i, i - 1); Prefs.pinned = l }
+                m.add(L("下へ移動", "Move Down"), enabled: i < list.count - 1) { var l = list; l.swapAt(i, i + 1); Prefs.pinned = l }
             }
             return m
         }

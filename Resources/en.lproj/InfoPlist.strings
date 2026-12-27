@@ -1,0 +1,7 @@
+"NSDesktopFolderUsageDescription" = "Used to show and work with files on the desktop.";
+"NSDocumentsFolderUsageDescription" = "Used to show and work with files in the Documents folder.";
+"NSDownloadsFolderUsageDescription" = "Used to show and work with files in the Downloads folder.";
+"NSFileProviderDomainUsageDescription" = "Used to show and work with files in OneDrive, Google Drive and other cloud drives.";
+"NSRemovableVolumesUsageDescription" = "Used to show and work with files on external drives.";
+"NSNetworkVolumesUsageDescription" = "Used to show and work with files on network drives.";
+"Folder" = "Folder";

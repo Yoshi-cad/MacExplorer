@@ -11,7 +11,7 @@ Windows のエクスプローラーに近い操作で使える、Mac 用のフ�
 Enter で開く、F2 で名前を変える、Ctrl+X / Ctrl+V で移動する、といった操作がそのまま使えます。
 
 - **対応環境:** Apple Silicon の Mac、macOS 13 以降
-- **表示言語:** 日本語
+- **表示言語:** 日本語、英語(macOS の言語に合わせて切り替わります)
 
 ![詳細表示の画面。左にクイック アクセスとクラウド ドライブのツリー、右にファイルの一覧](docs/screenshot-details.png)
 
@@ -182,13 +182,13 @@ MacExplorer is a file manager for Mac that works much like Windows File Explorer
 Press Enter to open, F2 to rename, and Ctrl+X / Ctrl+V to move files.
 
 - **Requirements:** Apple Silicon Mac, macOS 13 or later
-- **App language:** Japanese only
+- **App language:** English and Japanese (follows the macOS language)
 
-![Details view with Quick Access and cloud drives on the left and files on the right](docs/screenshot-details.png)
+![Details view with Quick Access and cloud drives on the left and files on the right](docs/en-screenshot-details.png)
 
 | "PC" view | Large icons | Dark mode |
 |---|---|---|
-| [!["PC" view with folders, cloud drives and disk space](docs/screenshot-pc.png)](docs/screenshot-pc.png) | [![Large icons view with image thumbnails](docs/screenshot-icons.png)](docs/screenshot-icons.png) | [![Details view in dark mode](docs/screenshot-dark.png)](docs/screenshot-dark.png) |
+| [!["PC" view with folders, cloud drives and disk space](docs/en-screenshot-pc.png)](docs/en-screenshot-pc.png) | [![Large icons view with image thumbnails](docs/en-screenshot-icons.png)](docs/en-screenshot-icons.png) | [![Details view in dark mode](docs/en-screenshot-dark.png)](docs/en-screenshot-dark.png) |
 
 ### Features
 
@@ -216,11 +216,11 @@ Press Enter to open, F2 to rename, and Ctrl+X / Ctrl+V to move files.
 
 The app is not notarized by Apple, so macOS blocks it the first time. Make sure you downloaded it from this repository's Releases, then follow these steps. The images show macOS 27.3 in Japanese.
 
-1. In the warning, click 「完了」 (Done). Do not click the blue button, which moves the app to the Trash.
+1. In the warning, click "Done" (「完了」 in the image). Do not click the blue button, which moves the app to the Trash.
 
    <img src="docs/install-2-warning.png" width="296" alt="Step 1: click Done in the warning">
 
-2. Go to System Settings > Privacy & Security, scroll to the bottom and click 「このまま開く」 (Open Anyway) next to the message about MacExplorer.app. If it is not there, open MacExplorer again and repeat step 1.
+2. Go to System Settings > Privacy & Security, scroll to the bottom and click "Open Anyway" (「このまま開く」 in the image) next to the message about MacExplorer.app. If it is not there, open MacExplorer again and repeat step 1.
 
    <img src="docs/install-3-open-anyway.png" width="508" alt="Step 2: click Open Anyway in Privacy & Security">
 
@@ -232,19 +232,19 @@ macOS may also ask for access when you first open the Desktop, Documents, Downlo
 
 #### Showing the Trash and protected folders (optional)
 
-1. Choose 「フルディスクアクセスの設定…」 (Full Disk Access settings) from the MacExplorer menu.
+1. Choose "Full Disk Access Settings…" from the MacExplorer menu.
 2. Select Full Disk Access in the list.
 3. Turn on MacExplorer.app. If it is not listed, click "+" and choose it from the Applications folder.
 
-<img src="docs/permission-full-disk-1.png" width="320" alt="Step 2: Full Disk Access in the Privacy & Security list">
+<img src="docs/en-permission-full-disk-1.png" width="320" alt="Step 2: Full Disk Access in the Privacy & Security list">
 
-<img src="docs/permission-full-disk-2.png" width="508" alt="Step 3: the switch for MacExplorer.app">
+<img src="docs/en-permission-full-disk-2.png" width="508" alt="Step 3: the switch for MacExplorer.app">
 
 This lets the app work with all files, including protected ones. You can turn it off on the same page.
 
 #### Opening folders in MacExplorer instead of Finder (optional)
 
-Choose 「既定のファイラーにする…」 (Make default file manager) from the MacExplorer menu. The same item switches back to Finder.
+Choose "Make Default File Manager…" from the MacExplorer menu. The same item switches back to Finder.
 
 ### Keyboard shortcuts
 

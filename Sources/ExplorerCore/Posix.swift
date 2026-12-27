@@ -1,4 +1,5 @@
 import Foundation
+import RenameCore
 
 public struct PosixError: LocalizedError {
     public let code: Int32
@@ -6,13 +7,13 @@ public struct PosixError: LocalizedError {
     public init(_ code: Int32, _ path: String) { self.code = code; self.path = path }
     public var errorDescription: String? {
         switch code {
-        case EACCES, EPERM: return "アクセスが拒否されました。この操作を行う権限がありません。"
-        case ENOSPC: return "ディスクの空き領域が不足しています。"
-        case EROFS: return "ディスクは書き込み禁止になっています。"
-        case ENOENT: return "項目が見つかりません。移動または削除された可能性があります。"
-        case EEXIST: return "同じ名前の項目が既に存在します。"
-        case ENAMETOOLONG: return "ファイル名が長すぎます。"
-        case EBUSY: return "項目は使用中です。"
+        case EACCES, EPERM: return L("アクセスが拒否されました。この操作を行う権限がありません。", "Access denied. You do not have permission to do this.")
+        case ENOSPC: return L("ディスクの空き領域が不足しています。", "There is not enough space on the disk.")
+        case EROFS: return L("ディスクは書き込み禁止になっています。", "The disk is write-protected.")
+        case ENOENT: return L("項目が見つかりません。移動または削除された可能性があります。", "The item was not found. It may have been moved or deleted.")
+        case EEXIST: return L("同じ名前の項目が既に存在します。", "An item with the same name already exists.")
+        case ENAMETOOLONG: return L("ファイル名が長すぎます。", "The file name is too long.")
+        case EBUSY: return L("項目は使用中です。", "The item is in use.")
         default: return String(cString: strerror(code))
         }
     }

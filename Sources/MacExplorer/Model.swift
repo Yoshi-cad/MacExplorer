@@ -1,4 +1,5 @@
 import AppKit
+import RenameCore
 import ExplorerCore
 import UniformTypeIdentifiers
 
@@ -21,11 +22,11 @@ enum Location: Equatable {
         switch self {
         case .pc: return "PC"
         case .folder(let u): return Location.name(of: u)
-        case .search(let u, let q): return "“\(q)” - \(Location.name(of: u)) の検索結果"
+        case .search(let u, let q): return L("“\(q)” - \(Location.name(of: u)) の検索結果", "“\(q)” - Search results in \(Location.name(of: u))")
         }
     }
     static func name(of u: URL) -> String {
-        if u.path == Trash.home.path { return "ごみ箱" }
+        if u.path == Trash.home.path { return L("ごみ箱", "Trash") }
         if u.path == "/" { return (try? u.resourceValues(forKeys: [.volumeNameKey]))?.volumeName ?? "Macintosh HD" }
         if let c = CloudDrives.name(ofRoot: u) { return c }
         return (try? u.resourceValues(forKeys: [.localizedNameKey]))?.localizedName ?? Naming.shownName(u.lastPathComponent)
@@ -81,9 +82,9 @@ struct FileItem: Equatable {
         } else {
             shown = Naming.shownName(Naming.split(url.lastPathComponent).stem)
         }
-        if isSymlink || isAlias { kind = "ショートカット" }
-        else if dir && !pkg { kind = "ファイル フォルダー" }
-        else { kind = v?.localizedTypeDescription ?? "ファイル" }
+        if isSymlink || isAlias { kind = L("ショートカット", "Shortcut") }
+        else if dir && !pkg { kind = L("ファイル フォルダー", "File folder") }
+        else { kind = v?.localizedTypeDescription ?? L("ファイル", "File") }
     }
 }
 
@@ -91,18 +92,18 @@ enum SortKey: String, CaseIterable {
     case name, modified, kind, size, created
     var title: String {
         switch self {
-        case .name: return "名前"
-        case .modified: return "更新日時"
-        case .kind: return "種類"
-        case .size: return "サイズ"
-        case .created: return "作成日時"
+        case .name: return L("名前", "Name")
+        case .modified: return L("更新日時", "Date Modified")
+        case .kind: return L("種類", "Type")
+        case .size: return L("サイズ", "Size")
+        case .created: return L("作成日時", "Date Created")
         }
     }
 }
 
 enum ViewMode: Int, CaseIterable {
     case extraLarge, large, medium, small, list, details
-    var title: String { ["特大アイコン", "大アイコン", "中アイコン", "小アイコン", "一覧", "詳細"][rawValue] }
+    var title: String { [L("特大アイコン", "Extra Large Icons"), L("大アイコン", "Large Icons"), L("中アイコン", "Medium Icons"), L("小アイコン", "Small Icons"), L("一覧", "List"), L("詳細", "Details")][rawValue] }
     var iconSize: CGFloat { [192, 96, 48, 16, 16, 16][rawValue] }
     var isTile: Bool { rawValue <= 2 }
     var symbol: String { ["square", "square.grid.2x2", "square.grid.3x2", "list.bullet.below.rectangle", "list.bullet", "list.bullet.rectangle"][rawValue] }
@@ -164,9 +165,9 @@ enum Fmt {
     /// エクスプローラーの「サイズ」列と同じ KB 切り上げ表記
     static func kb(_ n: Int64) -> String { NumberFormatter.localizedString(from: NSNumber(value: (n + 1023) / 1024), number: .decimal) + " KB" }
     static func bytes(_ n: Int64) -> String {
-        var v = Double(n); let units = ["バイト", "KB", "MB", "GB", "TB", "PB"]; var i = 0
+        var v = Double(n); let units = [L("バイト", "bytes"), "KB", "MB", "GB", "TB", "PB"]; var i = 0
         while v >= 1024 && i < 5 { v /= 1024; i += 1 }
-        return i == 0 ? "\(n) バイト" : String(format: v >= 100 ? "%.0f %@" : v >= 10 ? "%.1f %@" : "%.2f %@", v, units[i])
+        return i == 0 ? L("\(n) バイト", "\(counted(Int(n), "byte"))") : String(format: v >= 100 ? "%.0f %@" : v >= 10 ? "%.1f %@" : "%.2f %@", v, units[i])
     }
 }
 

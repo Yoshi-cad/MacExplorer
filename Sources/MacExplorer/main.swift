@@ -1,4 +1,5 @@
 import AppKit
+import RenameCore
 import ExplorerCore
 import ServiceManagement
 import UniformTypeIdentifiers
@@ -102,12 +103,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     func applicationShouldTerminateAfterLastWindowClosed(_ a: NSApplication) -> Bool { false }
     func applicationShouldTerminate(_ a: NSApplication) -> NSApplication.TerminateReply {
         guard Jobs.shared.running > 0 else { return .terminateNow }
-        let x = NSAlert(); x.messageText = "ファイル操作を実行中です"; x.informativeText = "終了すると、実行中のコピーや移動が途中で止まります。"
-        x.addButton(withTitle: "キャンセル"); x.addButton(withTitle: "終了する")
+        let x = NSAlert(); x.messageText = L("ファイル操作を実行中です", "A file operation is in progress"); x.informativeText = L("終了すると、実行中のコピーや移動が途中で止まります。", "If you quit now, the copy or move will stop partway.")
+        x.addButton(withTitle: L("キャンセル", "Cancel")); x.addButton(withTitle: L("終了する", "Quit"))
         return x.runModal() == .alertFirstButtonReturn ? .terminateCancel : .terminateNow
     }
     func applicationDockMenu(_ s: NSApplication) -> NSMenu? {
-        let m = NSMenu(); m.add("新しいウィンドウ") { self.open(.pc, tabOf: nil); NSApp.activate(ignoringOtherApps: true) }
+        let m = NSMenu(); m.add(L("新しいウィンドウ", "New Window")) { self.open(.pc, tabOf: nil); NSApp.activate(ignoringOtherApps: true) }
         m.line(); for u in Prefs.pinned { m.add(Location.name(of: u)) { self.open(.folder(u), tabOf: nil); NSApp.activate(ignoringOtherApps: true) } }
         return m
     }
@@ -121,37 +122,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     @objc func toggleDefault(_ s: Any?) {
         let on = !(isFolderHandler && isViewer)
         let a = NSAlert()
-        a.messageText = on ? "MacExplorer を既定のファイラーにしますか？" : "既定のファイラーを Finder に戻しますか？"
-        a.informativeText = on ? "他のアプリからフォルダーを開く操作と「Finder に表示」が、MacExplorer で開くようになります。\n反映には、各アプリの再起動が必要な場合があります。デスクトップと Dock は引き続き Finder が管理します。" : "フォルダーを開く操作と「Finder に表示」を Finder に戻します。"
-        a.addButton(withTitle: on ? "既定にする" : "Finder に戻す"); a.addButton(withTitle: "キャンセル")
+        a.messageText = on ? L("MacExplorer を既定のファイラーにしますか？", "Make MacExplorer the default file manager?") : L("既定のファイラーを Finder に戻しますか？", "Make Finder the default file manager again?")
+        a.informativeText = on ? L("他のアプリからフォルダーを開く操作と「Finder に表示」が、MacExplorer で開くようになります。\n反映には、各アプリの再起動が必要な場合があります。デスクトップと Dock は引き続き Finder が管理します。", "Folders opened from other apps and “Show in Finder” will open in MacExplorer.\nYou may need to restart those apps. Finder will continue to manage the desktop and the Dock.") : L("フォルダーを開く操作と「Finder に表示」を Finder に戻します。", "Folders and “Show in Finder” will open in Finder again.")
+        a.addButton(withTitle: on ? L("既定にする", "Make Default") : L("Finder に戻す", "Use Finder")); a.addButton(withTitle: L("キャンセル", "Cancel"))
         guard a.runModal() == .alertFirstButtonReturn else { return }
         CFPreferencesSetValue("NSFileViewer" as CFString, on ? myID as CFString : nil, kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         CFPreferencesSynchronize(kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         let app = on ? Bundle.main.bundleURL : URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
         NSWorkspace.shared.setDefaultApplication(at: app, toOpen: .folder) { e in
-            if let e { DispatchQueue.main.async { Jobs.error("フォルダーの既定アプリを変更できませんでした", e.localizedDescription) } }
+            if let e { DispatchQueue.main.async { Jobs.error(L("フォルダーの既定アプリを変更できませんでした", "The default app for folders could not be changed"), e.localizedDescription) } }
         }
     }
     @objc func toggleLogin(_ s: Any?) {
         do { if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() } else { try SMAppService.mainApp.register() } }
-        catch { Jobs.error("ログイン時の起動を変更できません", error.localizedDescription) }
+        catch { Jobs.error(L("ログイン時の起動を変更できません", "The login setting could not be changed"), error.localizedDescription) }
     }
     @objc func fullDisk(_ s: Any?) { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!) }
     @objc func emptyTrash(_ s: Any?) { Jobs.shared.emptyTrash(window: NSApp.keyWindow) }
     @objc func togglePref(_ i: NSMenuItem) { Prefs.toggle(i.representedObject as! String) }
     @objc func openNew(_ s: Any?) { open(.pc, tabOf: nil) }
     @objc func connect(_ s: Any?) {
-        let a = NSAlert(); a.messageText = "ネットワーク ドライブへの接続"; a.informativeText = "例: \\\\server\\share または smb://server/share"
+        let a = NSAlert(); a.messageText = L("ネットワーク ドライブへの接続", "Connect to a Network Drive"); a.informativeText = L("例: \\\\server\\share または smb://server/share", "Example: \\\\server\\share or smb://server/share")
         let f = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24)); f.stringValue = "smb://"; a.accessoryView = f; a.window.initialFirstResponder = f
-        a.addButton(withTitle: "接続"); a.addButton(withTitle: "キャンセル")
+        a.addButton(withTitle: L("接続", "Connect")); a.addButton(withTitle: L("キャンセル", "Cancel"))
         guard a.runModal() == .alertFirstButtonReturn else { return }
         var t = f.stringValue.trimmingCharacters(in: .whitespaces)
         if t.hasPrefix("\\\\") { t = "smb:" + t.replacingOccurrences(of: "\\", with: "/") }
-        if let u = URL(string: t), u.scheme != nil, u.host != nil { NSWorkspace.shared.open(u) } else { Jobs.error("アドレスが正しくありません", t) }
+        if let u = URL(string: t), u.scheme != nil, u.host != nil { NSWorkspace.shared.open(u) } else { Jobs.error(L("アドレスが正しくありません", "The address is not valid"), t) }
     }
     @objc func shortcuts(_ s: Any?) {
-        let a = NSAlert(); a.messageText = "ショートカット キー"
-        a.informativeText = """
+        let a = NSAlert(); a.messageText = L("ショートカット キー", "Keyboard Shortcuts")
+        a.informativeText = L("""
         Enter … 開く　　　　Space … クイックルック
         F2 … 名前の変更　　Shift+F2 … 名前の一括変更　　F5 … 更新　　F3 / Ctrl+F … 検索
         Del (fn+delete) / ⌘delete … ごみ箱へ移動
@@ -167,7 +168,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
         ドラッグ: 同じドライブ内は移動、別ドライブへはコピー
         option … コピー　　shift / ⌘ … 移動　　control … ショートカット
-        """
+        """, """
+        Enter … Open　　Space … Quick Look
+        F2 … Rename　　Shift+F2 … Batch rename　　F5 … Refresh　　F3 / Ctrl+F … Search
+        Del (fn+delete) / ⌘delete … Move to Trash
+        Shift+Del … Delete permanently
+        Backspace / Alt+← … Back　　Alt+→ … Forward　　Alt+↑ … Up
+        Ctrl or ⌘ + C / X / V / Z / A … Copy / Cut / Paste / Undo / Select all
+        Ctrl+Shift+N … New folder
+        Ctrl+N / T / W … New window / New tab / Close
+        Ctrl+L / Alt+D … Address bar　　Ctrl+Shift+C … Copy as path
+        Alt+Enter … Properties　　Alt+P … Preview
+        Ctrl+Shift+1–6 … View mode　　Ctrl+H … Hidden files
+        (Alt is the option key)
+
+        Dragging: moves within a drive, copies to another drive
+        option … Copy　　shift / ⌘ … Move　　control … Shortcut
+        """)
         a.runModal()
     }
 
@@ -193,48 +210,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         typealias B = Browser
         let up = String(UnicodeScalar(NSUpArrowFunctionKey)!), down = String(UnicodeScalar(NSDownArrowFunctionKey)!)
         _ = top("MacExplorer") { m in
-            add(m, "MacExplorer について", #selector(NSApplication.orderFrontStandardAboutPanel(_:))); m.addItem(.separator())
-            add(m, "既定のファイラーにする…", #selector(toggleDefault(_:)), me: true)
-            add(m, "ログイン時に起動", #selector(toggleLogin(_:)), me: true)
-            add(m, "フルディスクアクセスの設定…", #selector(fullDisk(_:)), me: true); m.addItem(.separator())
-            add(m, "MacExplorer を隠す", #selector(NSApplication.hide(_:)), "h"); add(m, "ほかを隠す", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option])
-            m.addItem(.separator()); add(m, "MacExplorer を終了", #selector(NSApplication.terminate(_:)), "q")
+            add(m, L("MacExplorer について", "About MacExplorer"), #selector(NSApplication.orderFrontStandardAboutPanel(_:))); m.addItem(.separator())
+            add(m, L("既定のファイラーにする…", "Make Default File Manager…"), #selector(toggleDefault(_:)), me: true)
+            add(m, L("ログイン時に起動", "Open at Login"), #selector(toggleLogin(_:)), me: true)
+            add(m, L("フルディスクアクセスの設定…", "Full Disk Access Settings…"), #selector(fullDisk(_:)), me: true); m.addItem(.separator())
+            add(m, L("MacExplorer を隠す", "Hide MacExplorer"), #selector(NSApplication.hide(_:)), "h"); add(m, L("ほかを隠す", "Hide Others"), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option])
+            m.addItem(.separator()); add(m, L("MacExplorer を終了", "Quit MacExplorer"), #selector(NSApplication.terminate(_:)), "q")
         }
-        _ = top("ファイル") { m in
-            add(m, "新しいウィンドウ", #selector(openNew(_:)), "n", me: true); add(m, "新しいタブ", #selector(B.newTab(_:)), "t"); m.addItem(.separator())
-            add(m, "新しいフォルダー", #selector(B.newFolder(_:)), "n", [.command, .shift]); add(m, "新しいテキスト ドキュメント", #selector(B.newTextFile(_:))); m.addItem(.separator())
-            add(m, "開く", #selector(B.openItem(_:)), down); add(m, "ターミナルで開く", #selector(B.openTerminal(_:))); m.addItem(.separator())
-            add(m, "ZIP ファイルに圧縮する", #selector(B.compress(_:))); add(m, "すべて展開", #selector(B.extractAll(_:))); m.addItem(.separator())
-            add(m, "削除", #selector(B.deleteItem(_:))); add(m, "完全に削除…", #selector(B.deleteForever(_:))); add(m, "名前の変更", #selector(B.renameItem(_:))); add(m, "名前の一括変更…", #selector(B.batchRename(_:)))
-            add(m, "プロパティ", #selector(B.showProperties(_:)), "i"); m.addItem(.separator())
-            add(m, "閉じる", #selector(NSWindow.performClose(_:)), "w")
+        _ = top(L("ファイル", "File")) { m in
+            add(m, L("新しいウィンドウ", "New Window"), #selector(openNew(_:)), "n", me: true); add(m, L("新しいタブ", "New Tab"), #selector(B.newTab(_:)), "t"); m.addItem(.separator())
+            add(m, L("新しいフォルダー", "New Folder"), #selector(B.newFolder(_:)), "n", [.command, .shift]); add(m, L("新しいテキスト ドキュメント", "New Text Document"), #selector(B.newTextFile(_:))); m.addItem(.separator())
+            add(m, L("開く", "Open"), #selector(B.openItem(_:)), down); add(m, L("ターミナルで開く", "Open in Terminal"), #selector(B.openTerminal(_:))); m.addItem(.separator())
+            add(m, L("ZIP ファイルに圧縮する", "Compress to ZIP File"), #selector(B.compress(_:))); add(m, L("すべて展開", "Extract All"), #selector(B.extractAll(_:))); m.addItem(.separator())
+            add(m, L("削除", "Delete"), #selector(B.deleteItem(_:))); add(m, L("完全に削除…", "Delete Permanently…"), #selector(B.deleteForever(_:))); add(m, L("名前の変更", "Rename"), #selector(B.renameItem(_:))); add(m, L("名前の一括変更…", "Batch Rename…"), #selector(B.batchRename(_:)))
+            add(m, L("プロパティ", "Properties"), #selector(B.showProperties(_:)), "i"); m.addItem(.separator())
+            add(m, L("閉じる", "Close"), #selector(NSWindow.performClose(_:)), "w")
         }
-        _ = top("編集") { m in
-            add(m, "元に戻す", #selector(B.undoOp(_:)), "z"); add(m, "やり直し", #selector(B.redoOp(_:)), "z", [.command, .shift]); m.addItem(.separator())
-            add(m, "切り取り", #selector(NSText.cut(_:)), "x"); add(m, "コピー", #selector(NSText.copy(_:)), "c"); add(m, "貼り付け", #selector(NSText.paste(_:)), "v")
-            add(m, "ここに移動", #selector(B.pasteMove(_:)), "v", [.command, .option]); add(m, "ショートカットを貼り付け", #selector(B.pasteShortcut(_:)))
-            add(m, "パスのコピー", #selector(B.copyPath(_:)), "c", [.command, .option]); m.addItem(.separator())
-            add(m, "すべて選択", #selector(NSText.selectAll(_:)), "a"); add(m, "選択を反転", #selector(B.invertSelection(_:)))
-            m.addItem(.separator()); add(m, "検索", #selector(B.focusSearch(_:)), "f")
+        _ = top(L("編集", "Edit")) { m in
+            add(m, L("元に戻す", "Undo"), #selector(B.undoOp(_:)), "z"); add(m, L("やり直し", "Redo"), #selector(B.redoOp(_:)), "z", [.command, .shift]); m.addItem(.separator())
+            add(m, L("切り取り", "Cut"), #selector(NSText.cut(_:)), "x"); add(m, L("コピー", "Copy"), #selector(NSText.copy(_:)), "c"); add(m, L("貼り付け", "Paste"), #selector(NSText.paste(_:)), "v")
+            add(m, L("ここに移動", "Move Here"), #selector(B.pasteMove(_:)), "v", [.command, .option]); add(m, L("ショートカットを貼り付け", "Paste Shortcut"), #selector(B.pasteShortcut(_:)))
+            add(m, L("パスのコピー", "Copy as Path"), #selector(B.copyPath(_:)), "c", [.command, .option]); m.addItem(.separator())
+            add(m, L("すべて選択", "Select All"), #selector(NSText.selectAll(_:)), "a"); add(m, L("選択を反転", "Invert Selection"), #selector(B.invertSelection(_:)))
+            m.addItem(.separator()); add(m, L("検索", "Search"), #selector(B.focusSearch(_:)), "f")
         }
-        _ = top("表示") { m in
+        _ = top(L("表示", "View")) { m in
             for v in ViewMode.allCases { add(m, v.title, #selector(B.menuMode(_:)), "\(v.rawValue + 1)"); m.items.last!.tag = v.rawValue; m.items.last!.image = symbol(v.symbol, 13) }
             m.addItem(.separator())
-            pref(m, "ナビゲーション ウィンドウ", "showTree"); pref(m, "プレビュー ウィンドウ", "showPreview", "p", [.command, .shift]); pref(m, "ステータス バー", "showStatus"); m.addItem(.separator())
-            pref(m, "ファイル名拡張子", "showExt"); pref(m, "隠しファイル", "showHidden", ".", [.command, .shift]); m.addItem(.separator())
-            add(m, "最新の情報に更新", #selector(B.refresh(_:)), "r"); add(m, "フルスクリーンにする", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control])
+            pref(m, L("ナビゲーション ウィンドウ", "Navigation Pane"), "showTree"); pref(m, L("プレビュー ウィンドウ", "Preview Pane"), "showPreview", "p", [.command, .shift]); pref(m, L("ステータス バー", "Status Bar"), "showStatus"); m.addItem(.separator())
+            pref(m, L("ファイル名拡張子", "File Name Extensions"), "showExt"); pref(m, L("隠しファイル", "Hidden Files"), "showHidden", ".", [.command, .shift]); m.addItem(.separator())
+            add(m, L("最新の情報に更新", "Refresh"), #selector(B.refresh(_:)), "r"); add(m, L("フルスクリーンにする", "Enter Full Screen"), #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control])
         }
-        _ = top("移動") { m in
-            add(m, "戻る", #selector(B.goBack(_:)), "["); add(m, "進む", #selector(B.goForward(_:)), "]"); add(m, "上へ", #selector(B.goUp(_:)), up); m.addItem(.separator())
-            add(m, "PC", #selector(B.goPC(_:)), "c", [.command, .shift]); add(m, "ホーム", #selector(B.goHome(_:)), "h", [.command, .shift]); add(m, "ごみ箱", #selector(B.goTrash(_:))); m.addItem(.separator())
-            add(m, "アドレスを入力", #selector(B.editAddress(_:)), "g", [.command, .shift])
+        _ = top(L("移動", "Go")) { m in
+            add(m, L("戻る", "Back"), #selector(B.goBack(_:)), "["); add(m, L("進む", "Forward"), #selector(B.goForward(_:)), "]"); add(m, L("上へ", "Up"), #selector(B.goUp(_:)), up); m.addItem(.separator())
+            add(m, "PC", #selector(B.goPC(_:)), "c", [.command, .shift]); add(m, L("ホーム", "Home"), #selector(B.goHome(_:)), "h", [.command, .shift]); add(m, L("ごみ箱", "Trash"), #selector(B.goTrash(_:))); m.addItem(.separator())
+            add(m, L("アドレスを入力", "Go to Address"), #selector(B.editAddress(_:)), "g", [.command, .shift])
         }
-        _ = top("ツール") { m in
-            add(m, "ネットワーク ドライブへの接続…", #selector(connect(_:)), "k", me: true); add(m, "ごみ箱を空にする…", #selector(emptyTrash(_:)), me: true); m.addItem(.separator())
-            pref(m, "削除の確認メッセージを表示する", "confirmTrash"); pref(m, "開いているフォルダーまでツリーを展開する", "expandTree")
+        _ = top(L("ツール", "Tools")) { m in
+            add(m, L("ネットワーク ドライブへの接続…", "Connect to Network Drive…"), #selector(connect(_:)), "k", me: true); add(m, L("ごみ箱を空にする…", "Empty Trash…"), #selector(emptyTrash(_:)), me: true); m.addItem(.separator())
+            pref(m, L("削除の確認メッセージを表示する", "Confirm Before Deleting"), "confirmTrash"); pref(m, L("開いているフォルダーまでツリーを展開する", "Expand Tree to Open Folder"), "expandTree")
         }
-        NSApp.windowsMenu = top("ウィンドウ") { m in add(m, "しまう", #selector(NSWindow.performMiniaturize(_:)), "m"); add(m, "拡大／縮小", #selector(NSWindow.performZoom(_:))) }
-        NSApp.helpMenu = top("ヘルプ") { m in add(m, "ショートカット キー", #selector(shortcuts(_:)), me: true) }
+        NSApp.windowsMenu = top(L("ウィンドウ", "Window")) { m in add(m, L("しまう", "Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"); add(m, L("拡大／縮小", "Zoom"), #selector(NSWindow.performZoom(_:))) }
+        NSApp.helpMenu = top(L("ヘルプ", "Help")) { m in add(m, L("ショートカット キー", "Keyboard Shortcuts"), #selector(shortcuts(_:)), me: true) }
         NSApp.mainMenu = bar
     }
 }

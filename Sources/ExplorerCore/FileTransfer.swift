@@ -1,4 +1,5 @@
 import Foundation
+import RenameCore
 
 /// コピー／移動を 1 件実行するエンジン。バックグラウンドスレッドで run() を呼ぶ。
 /// 上書きは必ず「別名で書き込み → 入れ替え」で行い、失敗や中止で元ファイルを壊さない。
@@ -88,7 +89,7 @@ public final class FileTransfer {
         if s.isDir {
             let srcReal = Posix.realpathOf(src.path)
             if dstReal == srcReal || dstReal.hasPrefix(srcReal == "/" ? "/" : srcReal + "/") {
-                return try fail(src, FileOpError("受け側のフォルダーは、送り側フォルダーのサブフォルダーです。"))
+                return try fail(src, FileOpError(L("受け側のフォルダーは、送り側フォルダーのサブフォルダーです。", "The destination folder is a subfolder of the source folder.")))
             }
         }
         var dst = destination.appendingPathComponent(name)
@@ -134,7 +135,7 @@ public final class FileTransfer {
 
     private func attempt(_ src: URL, _ dst: inout URL, approvedMerge: Bool) throws -> Bool {
         guard let s = Posix.lstatOf(src.path) else { throw PosixError(ENOENT, src.path) }
-        guard s.isDir || s.isRegular || s.isLink else { throw FileOpError("この種類の特殊ファイルはコピーできません。") }
+        guard s.isDir || s.isRegular || s.isLink else { throw FileOpError(L("この種類の特殊ファイルはコピーできません。", "This type of special file cannot be copied.")) }
 
         if let d = Posix.lstatOf(dst.path) {
             if src.lastPathComponent == ".DS_Store" {
@@ -195,7 +196,7 @@ public final class FileTransfer {
     private func replace(_ src: URL, _ dst: URL) throws -> Bool {
         let srcReal = Posix.realpathOf(src.deletingLastPathComponent().path) + "/" + src.lastPathComponent
         if srcReal.hasPrefix(Posix.realpathOf(dst.path) + "/") {
-            throw FileOpError("置き換え先が送り側の項目を含んでいるため、置き換えできません。")
+            throw FileOpError(L("置き換え先が送り側の項目を含んでいるため、置き換えできません。", "The item cannot be replaced because it contains the source item."))
         }
         let tmp = dst.deletingLastPathComponent().appendingPathComponent(".mx-\(UUID().uuidString)")
         if kind == .move {
@@ -239,7 +240,7 @@ public final class FileTransfer {
         try check()
         guard let s = Posix.lstatOf(src) else { throw PosixError(ENOENT, src) }
         guard s.isDir else {
-            guard s.isRegular || s.isLink else { throw FileOpError("この種類の特殊ファイルはコピーできません。") }
+            guard s.isRegular || s.isLink else { throw FileOpError(L("この種類の特殊ファイルはコピーできません。", "This type of special file cannot be copied.")) }
             try copyFile(src, dst, s)
             return true
         }

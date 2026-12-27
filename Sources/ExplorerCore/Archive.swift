@@ -1,4 +1,5 @@
 import Foundation
+import RenameCore
 
 public enum Archive {
     public static let extensions: Set<String> = ["zip", "tar", "gz", "tgz", "bz2", "tbz", "xz", "txz", "7z", "rar", "lzh", "cab", "iso"]
@@ -24,7 +25,7 @@ public enum Archive {
         p.waitUntilExit()
         if p.terminationStatus != 0 {
             let text = String(decoding: msg.prefix(600), as: UTF8.self)
-            throw FileOpError(text.isEmpty ? "圧縮ファイルの処理に失敗しました。" : text)
+            throw FileOpError(text.isEmpty ? L("圧縮ファイルの処理に失敗しました。", "The archive could not be processed.") : text)
         }
     }
 
