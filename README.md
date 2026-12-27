@@ -1,6 +1,8 @@
 [![ライセンス: MIT](https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-MIT-2e7d32)](LICENSE)
 [![外部ライブラリ: なし](https://img.shields.io/badge/%E5%A4%96%E9%83%A8%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA-%E3%81%AA%E3%81%97-1565c0)](Package.swift)
 
+<img src="docs/icon.png" width="128" alt="MacExplorer のアイコン">
+
 # MacExplorer
 
 日本語 | [English](#english)
@@ -26,6 +28,7 @@ Enter で開く、F2 で名前を変える、Ctrl+X / Ctrl+V で移動する、�
 - **表示方法:** 特大・大・中・小アイコン、一覧、詳細の 6 種類
 - **アドレス バー:** 階層のクリックでも、パスの直接入力でも移動できます
 - **コピーと移動:** 進行状況を表示し、同じ名前があるときは置き換え・スキップ・両方保持を選べます
+- **名前の一括変更:** 連番、文字の追加・置換を、結果を確かめながらまとめて実行できます。写真の撮影日時順にも対応しています
 - **元に戻す:** コピー、移動、名前の変更、ごみ箱への移動などを取り消せます
 - **ZIP:** 圧縮と展開ができ、日本語のファイル名にも対応しています
 - **ダークモード:** macOS の外観設定に合わせて切り替わります
@@ -33,30 +36,38 @@ Enter で開く、F2 で名前を変える、Ctrl+X / Ctrl+V で移動する、�
 
 ## インストール
 
-1. このリポジトリーの Releases から DMG をダウンロードして開きます。
-2. `MacExplorer.app` を「アプリケーション」フォルダーへドラッグします。
-3. アプリを開きます。
+1. このリポジトリーの [Releases](https://github.com/Yoshi-cad/MacExplorer/releases/latest) を開き、「Assets」にある `MacExplorer-○.○.○-arm64.dmg` をダウンロードして開きます(○ はバージョンの番号です)。
+2. `MacExplorer.app` を `Applications`(アプリケーション)フォルダーへドラッグします。
 
-Apple の公証を受けていないため、初回は macOS に止められることがあります。そのときは次の手順で開いてください。
+   <img src="docs/install-1-dmg.png" width="380" alt="DMG を開いた画面。MacExplorer.app から Applications フォルダーへの矢印">
 
-### 初回に「開けません」と出たとき
+3. 「アプリケーション」フォルダーの MacExplorer を開きます。初回は警告が出るので、次の手順で許可します。
 
-画像は macOS 27.3 のものです。
+### 初回に「開いていません」と出たら
 
-**①** 警告の「完了」を押して閉じます。「ゴミ箱に入れる」は押さないでください。
+MacExplorer は Apple の公証(Apple による事前の確認)を受けていないため、初回は macOS に止められます。
+ダウンロード元がこのリポジトリーの Releases であることを確かめてから進めてください。画像は macOS 27.3 のものです。
 
-**②**「システム設定 > プライバシーとセキュリティ」を開き、下のほうにある「セキュリティ」で「このまま開く」を押します。
+**①** 警告が出たら「**完了**」を押します。青い「ゴミ箱に入れる」を押すと、アプリが削除されるので注意してください。
 
-<img src="docs/permission-first-launch.png" width="508" alt="「セキュリティ」の欄。MacExplorer.app がブロックされたという表示の横の「このまま開く」に 2 の印">
+<img src="docs/install-2-warning.png" width="296" alt="「MacExplorer.app は開いていません」という警告。「完了」に 1 の印">
 
-**③** 確認の画面が出たら、案内に従って開きます。パスワードや Touch ID を求められることがあります。
+**②** 画面左上のアップルメニューから「システム設定」を開き、「プライバシーとセキュリティ」を選びます。一番下までスクロールし、「"MacExplorer.app" がブロックされました」の横にある「**このまま開く**」を押します。
 
-「このまま開く」が見当たらないときは、もう一度アプリを開いて警告を出してから、設定画面を確認してください。
+<img src="docs/install-3-open-anyway.png" width="508" alt="「プライバシーとセキュリティ」のセキュリティ欄。「このまま開く」に 2 の印">
 
-### フォルダーへのアクセスを確認されたとき
+この表示は、①で「完了」を押したあとに出ます。見当たらないときは、もう一度 MacExplorer を開いて①からやり直してください。
+
+**③** もう一度確認画面が出たら、開くほうを選びます。パスワードや Touch ID を求められたら、画面の案内に従ってください。
+
+MacExplorer のウィンドウが開けば起動は完了です。この操作は初回だけですが、更新版を入れたときは再び必要になることがあります。
+
+### フォルダーへのアクセスを確認されたら
 
 デスクトップ、書類、ダウンロード、OneDrive、外付けドライブなどを初めて開くと、macOS がアクセスしてよいかを確認することがあります。
-中身を表示するには許可してください。
+中身を表示するには「許可」を選んでください。
+
+**ふだんのフォルダーを使うだけなら、準備はここまでです。** 次の 2 つは、必要な場合だけ設定してください。
 
 ### ごみ箱や保護されたフォルダーを表示する(必要な場合だけ)
 
@@ -83,6 +94,19 @@ Apple の公証を受けていないため、初回は macOS に止められる�
 メニューの「MacExplorer > 既定のファイラーにする…」を選びます。同じメニューで Finder に戻せます。
 既定のファイラーにしても、デスクトップの表示は引き続き Finder が受け持ちます。
 
+## 名前の一括変更
+
+1. ファイルを選んで Shift+F2 を押すか、ツールバーの「一括変更」を押します。何も選んでいないときは、表示中のファイルすべてが対象です。
+2. 左側で変更内容を決めます。変更後の名前は右の一覧にすぐ表示されます。
+3. 列見出しのクリックか行のドラッグで、連番を付ける順番を決めます。最初はエクスプローラーの表示順です。
+4. 「○ 個の名前を変更」を押します。Ctrl+Z でまとめて元に戻せます。
+
+フォルダーを選んだときは「対象」で、フォルダー自体の名前か、中のファイルかを選べます。
+拡張子は変わりません。名前が重複するときは実行できず、既存のファイルを上書きすることもありません。
+撮影日時の記録がないファイルや動画、クラウドから未ダウンロードの写真は、撮影日時順では最後に並びます。
+
+この機能だけを Mac 風の画面で使いたい場合は、[MacRenamer](https://github.com/Yoshi-cad/MacRenamer) があります。
+
 ## ショートカット キー
 
 Alt は Mac の option キーです。Ctrl+C / X / V / Z / A は、⌘ でも同じように使えます。
@@ -91,6 +115,7 @@ Alt は Mac の option キーです。Ctrl+C / X / V / Z / A は、⌘ でも同
 |---|---|
 | Enter / Space | 開く / クイックルック |
 | F2 / F5 | 名前の変更 / 更新 |
+| Shift+F2 | 名前の一括変更 |
 | Ctrl+C / Ctrl+X / Ctrl+V | コピー / 切り取り / 貼り付け |
 | Ctrl+Z / Ctrl+Y | 元に戻す / やり直し |
 | Del(fn+delete)/ Shift+Del | ごみ箱へ移動 / 完全に削除 |
@@ -132,6 +157,7 @@ MX_SELFTEST=1 MX_PASTEBOARD=mxtest swift run MacExplorer  # 実際のウィン�
 | 場所 | 内容 |
 |---|---|
 | `Sources/ExplorerCore` | コピー、移動、取り消し、圧縮、クラウド ドライブの検出 |
+| `Sources/RenameCore` | 名前の一括変更(MacRenamer と共通) |
 | `Sources/MacExplorer` | 画面と操作(AppKit) |
 | `Tests` | ファイル操作のテスト |
 | `scripts` | ビルドとアイコンの作成 |
@@ -171,6 +197,7 @@ Press Enter to open, F2 to rename, and Ctrl+X / Ctrl+V to move files.
 - Six view modes: extra large, large, medium and small icons, list, and details
 - Address bar with clickable folders and direct path entry
 - Copy and move with progress, and a choice to replace, skip or keep both when names clash
+- Batch rename (Shift+F2) with numbering, find and replace, live preview, and sorting by photo capture date
 - Undo for copying, moving, renaming and moving to the Trash
 - ZIP compression and extraction, including Japanese file names
 - Dark mode that follows the macOS appearance setting
@@ -178,21 +205,28 @@ Press Enter to open, F2 to rename, and Ctrl+X / Ctrl+V to move files.
 
 ### Installation
 
-1. Download the DMG from this repository's Releases and open it.
+1. Open this repository's [Releases](https://github.com/Yoshi-cad/MacExplorer/releases/latest), then download and open the DMG listed under Assets.
 2. Drag `MacExplorer.app` to the Applications folder.
-3. Open the app.
 
-The app is not notarized by Apple, so macOS may block it the first time.
+   <img src="docs/install-1-dmg.png" width="380" alt="Drag MacExplorer.app to the Applications folder">
 
-#### If macOS blocks the app
+3. Open MacExplorer from the Applications folder. A warning appears the first time; follow the steps below.
 
-The images show macOS 27.3 in Japanese.
+#### If macOS says the app was not opened
 
-1. Close the warning with "Done". Do not choose "Move to Trash".
-2. Go to System Settings > Privacy & Security, scroll down to Security, and click "Open Anyway" (「このまま開く」).
-3. Follow the confirmation on screen. macOS may ask for your password or Touch ID.
+The app is not notarized by Apple, so macOS blocks it the first time. Make sure you downloaded it from this repository's Releases, then follow these steps. The images show macOS 27.3 in Japanese.
 
-<img src="docs/permission-first-launch.png" width="508" alt="Step 2: the Open Anyway button in the Security section">
+1. In the warning, click 「完了」 (Done). Do not click the blue button, which moves the app to the Trash.
+
+   <img src="docs/install-2-warning.png" width="296" alt="Step 1: click Done in the warning">
+
+2. Go to System Settings > Privacy & Security, scroll to the bottom and click 「このまま開く」 (Open Anyway) next to the message about MacExplorer.app. If it is not there, open MacExplorer again and repeat step 1.
+
+   <img src="docs/install-3-open-anyway.png" width="508" alt="Step 2: click Open Anyway in Privacy & Security">
+
+3. If macOS asks again, choose to open the app and follow the instructions for your password or Touch ID.
+
+You may need to repeat this after installing an update.
 
 macOS may also ask for access when you first open the Desktop, Documents, Downloads, a cloud drive or an external drive. Allow it to see the contents.
 
@@ -220,6 +254,7 @@ Alt is the option key. Ctrl+C / X / V / Z / A also work with ⌘.
 |---|---|
 | Enter / Space | Open / Quick Look |
 | F2 / F5 | Rename / Refresh |
+| Shift+F2 | Batch rename |
 | Ctrl+C / Ctrl+X / Ctrl+V | Copy / Cut / Paste |
 | Ctrl+Z / Ctrl+Y | Undo / Redo |
 | Del (fn+delete) / Shift+Del | Move to Trash / Delete permanently |

@@ -89,6 +89,31 @@ import ExplorerCore
             t.insertText("a1", replacementRange: t.selectedRange()); t.insertText("x", replacementRange: t.selectedRange()); t.insertNewline(nil)
         } else { check(false, "編集欄") }
         await wait("名前の確定") { names(root).contains("a1x.txt") && sel() == ["a1x.txt"] }
+        // 名前の一括変更: 表示順のまま連番を付け、Ctrl+Z / Ctrl+Y で戻す・やり直す
+        do {
+            let before = names(root); pick("a1.txt", "a1x.txt", "c10.log"); key(120, "", .shift)
+            await wait("Shift+F2 で一括変更を開く") { BatchRenameWindow.current?.rows.map(\.item.name) == ["a1.txt", "a1x.txt", "c10.log"] }
+            if let d = BatchRenameWindow.current {
+                check(!d.canRun, "  開いただけでは実行できない")
+                d.fillForTest(newName: "資料", start: "９"); check(d.rows.map(\.newName) == ["資料_009.txt", "資料_010.txt", "資料_011.log"], "  新しい名前と連番")
+                d.sort(.size, false); check(d.rows.map(\.item.name) == ["a1x.txt", "c10.log", "a1.txt"], "  サイズの降順")
+                d.move([d.rows[2].id], before: 0); check(d.rows.map(\.item.name) == ["a1.txt", "a1x.txt", "c10.log"] && d.key == .manual, "  手動の並べ替え")
+                d.fillForTest(prefix: "a/b"); check(!d.canRun, "  使えない文字では実行できない"); d.fillForTest(prefix: "A-")
+                check(names(root) == before, "  実行するまでファイルは変わらない"); d.clickRunForTest()
+                await wait("  実行して選択") { Set(sel()) == ["A-資料_009.txt", "A-資料_010.txt", "A-資料_011.log"] && BatchRenameWindow.current == nil }
+                b.focusList(); key(6, "z", .control); await wait("  Ctrl+Z でまとめて元に戻す") { names(root) == before && Set(sel()) == ["a1.txt", "a1x.txt", "c10.log"] }
+                key(16, "y", .control); await wait("  Ctrl+Y でやり直し") { names(root).contains("A-資料_010.txt") }
+                key(6, "z", .control); await wait("  もう一度元に戻す") { names(root) == before && shown().contains("a1x.txt") }
+            }
+            let dir = root.appendingPathComponent("一括").clean; try! fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            for n in ["f10.txt", "f2.txt", "f1.txt"] { try! Data().write(to: dir.appendingPathComponent(n)) }
+            await wait("  フォルダーの表示") { shown().contains("一括") }
+            pick("一括"); key(120, "", .shift); await wait("  フォルダーを選ぶとフォルダー自体が対象") { BatchRenameWindow.current?.rows.map(\.item.name) == ["一括"] }
+            BatchRenameWindow.current?.targetForTest(1); await wait("  中のファイルに切り替えると自然な名前順") { BatchRenameWindow.current?.rows.map(\.item.name) == ["f1.txt", "f2.txt", "f10.txt"] }
+            BatchRenameWindow.current?.targetForTest(0); await wait("  フォルダー自体に戻す") { BatchRenameWindow.current?.rows.map(\.item.name) == ["一括"] }
+            BatchRenameWindow.current?.closeForTest(); check(BatchRenameWindow.current == nil, "  キャンセルで閉じる")
+            try! fm.removeItem(at: dir); await wait("  片付け") { !shown().contains("一括") }
+        }
         key(45, "n", [.control, .shift])
         await wait("Ctrl+Shift+N 新規フォルダーと名前入力") { b.list.isRenaming && names(root).contains("新しいフォルダー") }
         (w.firstResponder as? NSTextView)?.doCommand(by: #selector(NSResponder.cancelOperation(_:))); check(!b.list.isRenaming, "Esc で名前の変更を中止")

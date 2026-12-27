@@ -1,5 +1,6 @@
 import AppKit
 import ExplorerCore
+import RenameCore
 
 /// ファイル操作の実行・進行状況表示・競合確認・取り消し履歴をまとめる。
 final class Jobs {
@@ -165,6 +166,18 @@ final class Jobs {
         if !pairs.isEmpty { push(UndoEntry("名前の変更", [.moveBack(pairs)])) }
         NotificationCenter.default.post(name: Self.finished, object: nil)
         return out
+    }
+
+    /// 確認済みの計画どおりに、まとめて名前を変更する。途中で失敗したら全部元の名前に戻る。
+    func batchRename(_ plan: [PlanRow], done: @escaping (Result<RenameBatch, Error>) -> Void) {
+        begin()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let r = Result { try Renamer.execute(plan) }
+            DispatchQueue.main.async {
+                if case .success(let b) = r { self.push(UndoEntry("名前の一括変更", [.rename(b)])) }
+                self.end(); done(r)
+            }
+        }
     }
 
     /// 圧縮・展開など、完了まで待つ処理

@@ -51,6 +51,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
             command("copy", "コピー", "doc.on.doc", "コピー (Ctrl+C)", #selector(copy(_:))),
             command("paste", "貼り付け", "doc.on.clipboard", "貼り付け (Ctrl+V)", #selector(paste(_:))),
             command("rename", "名前の変更", "character.cursor.ibeam", "名前の変更 (F2)", #selector(renameItem(_:))),
+            command("batch", "一括変更", "textformat.123", "名前の一括変更 (Shift+F2)", #selector(batchRename(_:))),
             command("delete", "削除", "trash", "削除 (Del)", #selector(deleteItem(_:))), vline(),
             command("sort", "並べ替え", "arrow.up.arrow.down", "並べ替え", arrow: true, #selector(sortMenu)),
             command("view", "表示", "square.grid.2x2", "表示方法", arrow: true, #selector(viewMenu)),
@@ -372,6 +373,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         let sel = list.selected, n = list.items.count
         back.isEnabled = index > 0; forward.isEnabled = index < history.count - 1; up.isEnabled = parentLocation != nil
         for k in ["cut", "copy", "rename", "delete"] { cmds[k]?.isEnabled = !sel.isEmpty }
+        cmds["batch"]?.isEnabled = canBatchRename
         cmds["new"]?.isEnabled = location.folder != nil; cmds["paste"]?.isEnabled = location.folder != nil && FileClipboard.hasFiles
         cmds["sort"]?.isEnabled = location != .pc; cmds["view"]?.isEnabled = location != .pc
         for b in modeButtons { b.contentTintColor = b.tag == list.mode.rawValue ? .controlAccentColor : nil; b.isEnabled = location != .pc }
@@ -436,6 +438,21 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         let sel = urls, all = sel.count > 1 && sel.contains(i.url) ? sel : [i.url]
         let r = Jobs.shared.rename(all, to: name)
         if case .search = location { raw = []; let l = location; go(l, record: false) } else if !r.isEmpty { reload(select: r.map(\.path)) }
+    }
+    /// 選択した項目、何も選んでいなければ表示中のファイルすべてが対象
+    private var batchTargets: [URL] {
+        if location == .pc || location.folder.map(Trash.contains) ?? false { return [] }
+        return targets.isEmpty ? list.items.filter { !$0.isFolder }.map(\.url) : urls
+    }
+    private var canBatchRename: Bool { location != .pc && !(location.folder.map(Trash.contains) ?? false) && (!list.selected.isEmpty || list.items.contains { !$0.isFolder }) }
+    @objc func batchRename(_ s: Any?) {
+        let u = batchTargets
+        guard !u.isEmpty else { NSSound.beep(); return }
+        BatchRenameWindow.show(u, near: view.window) { [weak self] r in
+            guard let self else { return }
+            if case .search = location { raw = []; go(location, record: false) } else { reload(select: r.map(\.path)) }
+            view.window?.makeKeyAndOrderFront(nil)
+        }
     }
     @objc func newFolder(_ s: Any?) { create("新しいフォルダー", folder: true) }
     @objc func newTextFile(_ s: Any?) { create("新しいテキスト ドキュメント.txt", folder: false) }
@@ -597,6 +614,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         m.add("ショートカットの作成", symbol: "arrow.up.right.square") { self.makeShortcuts(u, in: self.location.folder ?? f.url.deletingLastPathComponent()) }
         m.add("削除", symbol: "trash") { self.deleteItem(nil) }
         m.add("名前の変更", symbol: "character.cursor.ibeam") { self.renameItem(nil) }
+        m.add("名前の一括変更…", symbol: "textformat.123") { self.batchRename(nil) }
         m.line()
         m.add("プロパティ", symbol: "info.circle") { self.showProperties(nil) }
         return m
@@ -691,7 +709,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         }
         let shift = f.contains(.shift)
         switch (f.subtracting(.shift), e.keyCode) {
-        case ([], 120): renameItem(nil)
+        case ([], 120): shift ? batchRename(nil) : renameItem(nil)
         case ([], 99): focusSearch(nil)
         case ([], 118), ([.option], 2): editAddress(nil)
         case ([], 96): refresh(nil)
@@ -734,6 +752,7 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
         let has = !list.selected.isEmpty, dir = location.folder != nil
         switch a {
         case #selector(cut(_:)), #selector(renameItem(_:)), #selector(deleteItem(_:)), #selector(deleteForever(_:)), #selector(compress(_:)): return has
+        case #selector(batchRename(_:)): return canBatchRename
         case #selector(copy(_:)), #selector(openItem(_:)): return has || location == .pc && pc.selectedURL != nil
         case #selector(extractAll(_:)): return has && list.selected.contains { Archive.canExtract($0.url) }
         case #selector(paste(_:)), #selector(pasteMove(_:)), #selector(pasteShortcut(_:)): return dir && FileClipboard.hasFiles

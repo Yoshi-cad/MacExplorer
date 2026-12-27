@@ -1,9 +1,11 @@
 import Foundation
+import RenameCore
 
 /// ファイル操作の取り消し。どの操作も「ごみ箱へ入れる」か「移動し直す」で戻せる形で記録する。
 public enum UndoStep {
     case moveBack([(at: URL, to: URL)])
     case trash([URL])
+    case rename(RenameBatch)   // 全部戻すか、何も変えないかのどちらか
 }
 
 public struct UndoEntry {
@@ -28,6 +30,12 @@ public struct UndoEntry {
                 }
                 if !back.isEmpty { inv.append(.moveBack(back)) }
                 if !retrash.isEmpty { inv.append(.trash(retrash)) }
+            case .rename(let b):
+                do {
+                    try Renamer.undo(b)
+                    let i = b.inverted
+                    inv.append(.rename(i)); touched += i.finalPaths.values.map { URL(fileURLWithPath: $0) }
+                } catch { errors.append(error) }
             case .trash(let urls):
                 var back: [(at: URL, to: URL)] = []
                 for u in urls.reversed() {

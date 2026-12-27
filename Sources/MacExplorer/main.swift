@@ -153,7 +153,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let a = NSAlert(); a.messageText = "ショートカット キー"
         a.informativeText = """
         Enter … 開く　　　　Space … クイックルック
-        F2 … 名前の変更　　F5 … 更新　　F3 / Ctrl+F … 検索
+        F2 … 名前の変更　　Shift+F2 … 名前の一括変更　　F5 … 更新　　F3 / Ctrl+F … 検索
         Del (fn+delete) / ⌘delete … ごみ箱へ移動
         Shift+Del … 完全に削除
         Backspace / Alt+← … 戻る　　Alt+→ … 進む　　Alt+↑ … 上へ
@@ -205,7 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             add(m, "新しいフォルダー", #selector(B.newFolder(_:)), "n", [.command, .shift]); add(m, "新しいテキスト ドキュメント", #selector(B.newTextFile(_:))); m.addItem(.separator())
             add(m, "開く", #selector(B.openItem(_:)), down); add(m, "ターミナルで開く", #selector(B.openTerminal(_:))); m.addItem(.separator())
             add(m, "ZIP ファイルに圧縮する", #selector(B.compress(_:))); add(m, "すべて展開", #selector(B.extractAll(_:))); m.addItem(.separator())
-            add(m, "削除", #selector(B.deleteItem(_:))); add(m, "完全に削除…", #selector(B.deleteForever(_:))); add(m, "名前の変更", #selector(B.renameItem(_:)))
+            add(m, "削除", #selector(B.deleteItem(_:))); add(m, "完全に削除…", #selector(B.deleteForever(_:))); add(m, "名前の変更", #selector(B.renameItem(_:))); add(m, "名前の一括変更…", #selector(B.batchRename(_:)))
             add(m, "プロパティ", #selector(B.showProperties(_:)), "i"); m.addItem(.separator())
             add(m, "閉じる", #selector(NSWindow.performClose(_:)), "w")
         }

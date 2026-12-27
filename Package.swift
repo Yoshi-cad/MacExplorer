@@ -4,8 +4,10 @@ let package = Package(
     name: "MacExplorer",
     platforms: [.macOS(.v13)],
     targets: [
-        .target(name: "ExplorerCore"),
-        .executableTarget(name: "MacExplorer", dependencies: ["ExplorerCore"]),
-        .testTarget(name: "ExplorerCoreTests", dependencies: ["ExplorerCore"]),
+        .target(name: "RenameCore"),
+        .target(name: "ExplorerCore", dependencies: ["RenameCore"]),
+        .executableTarget(name: "MacExplorer", dependencies: ["ExplorerCore", "RenameCore"]),
+        .testTarget(name: "ExplorerCoreTests", dependencies: ["ExplorerCore", "RenameCore"]),
+        .testTarget(name: "RenameCoreTests", dependencies: ["RenameCore"]),
     ]
 )
