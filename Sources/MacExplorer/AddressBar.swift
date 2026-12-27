@@ -116,14 +116,27 @@ final class AddressBar: NSView, NSTextFieldDelegate {
     // MARK: 直接入力
 
     override func mouseDown(with e: NSEvent) { beginEditing() }
-    override func resetCursorRects() { if field.isHidden { addCursorRect(NSRect(x: (parts.last?.frame.maxX ?? 28), y: 0, width: bounds.width, height: bounds.height), cursor: .iBeam) } }
-    func beginEditing() {
+    /// 右クリック: 入力に切り替えなくてもアドレスをコピーできる
+    override func menu(for e: NSEvent) -> NSMenu? {
+        let m = NSMenu()
+        m.add("アドレスのコピー", symbol: "doc.on.doc", enabled: path != nil) { [weak self] in if let p = self?.path { FileClipboard.copyText(p) } }
+        m.add("アドレスの編集", symbol: "pencil") { [weak self] in self?.beginEditing() }
+        return m
+    }
+    private var path: String? {
         switch location {
-        case .pc: field.stringValue = "PC"
-        case .folder(let u), .search(let u, _): field.stringValue = u.path
+        case .pc: return nil
+        case .folder(let u), .search(let u, _): return u.path
         }
+    }
+    override func resetCursorRects() { if field.isHidden { addCursorRect(NSRect(x: (parts.last?.frame.maxX ?? 28), y: 0, width: bounds.width, height: bounds.height), cursor: .iBeam) } }
+    var isEditing: Bool { !field.isHidden }
+    func beginEditing() {
+        if isEditing, let t = field.currentEditor() { t.selectAll(nil); return }
+        field.stringValue = path ?? "PC"
         field.isHidden = false; needsLayout = true; needsDisplay = true
-        window?.makeFirstResponder(field); field.selectText(nil)
+        // selectText だけでフォーカスも移る。先に makeFirstResponder すると編集がいったん終わり、入力欄が閉じてしまう
+        field.selectText(nil)
     }
     private func stopEditing() {
         guard !field.isHidden else { return }

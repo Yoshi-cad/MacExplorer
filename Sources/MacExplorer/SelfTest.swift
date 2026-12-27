@@ -28,6 +28,39 @@ import ExplorerCore
             if !b.shortcut(e) { w.firstResponder?.keyDown(with: e) }
         }
         await wait("一覧の読み込み") { shown() == ["sub", "a1.txt", "b2.txt", "c10.log"] }
+        // アドレス バー: クリックで直接入力に切り替わり、コピーと貼り付けができる
+        do {
+            let bar = b.addressForTest
+            // 前面にないアプリへの最初のクリックは macOS が届けないので、当たり判定の先へ直接渡す
+            func click() {
+                w.layoutIfNeeded()
+                let p = bar.convert(NSPoint(x: bar.bounds.maxX - 8, y: bar.bounds.midY), to: nil), r = w.contentView!.superview!
+                r.hitTest(r.convert(p, from: nil))?.mouseDown(with: NSEvent.mouseEvent(with: .leftMouseDown, location: p, modifierFlags: [], timestamp: 0, windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+            }
+            var editor: NSTextView? { bar.isEditing ? w.firstResponder as? NSTextView : nil }
+            // 文字欄の標準のコピーは常に共有クリップボードを使うので、ここでは同じ読み書きをテスト用の方で行う
+            let pb = FileClipboard.board, all = NSRange(location: 0, length: (root.path as NSString).length)
+            func type(_ t: String) { editor?.insertText(t, replacementRange: editor!.selectedRange()) }
+            for (how, start) in [("クリック", click), ("Ctrl+L", { key(37, "l", .control) }), ("メニュー", { b.editAddress(nil) })] {
+                b.focusList(); start(); try? await Task.sleep(nanoseconds: 100_000_000)
+                check(editor?.string == root.path && editor?.selectedRange() == all, "アドレス バー \(how)で入力開始・全選択")
+            }
+            b.editAddress(nil); check(editor?.selectedRange() == all, "  入力中にもう一度呼んでも続けられる")
+            pb.clearContents(); check(editor.map { $0.writeSelection(to: pb, types: $0.writablePasteboardTypes) } == true && pb.string(forType: .string) == root.path, "  コピー")
+            type("/no/such"); check(editor?.string == "/no/such", "  文字の入力")
+            editor?.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+            check(!bar.isEditing && w.firstResponder === b.list.activeView, "  Esc で中止して一覧へ")
+            click(); pb.clearContents(); pb.setString(sub.path + "\n", forType: .string)
+            check(editor?.readSelection(from: pb, type: .string) == true, "  貼り付け"); editor?.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+            await wait("  貼り付けたパスへ Enter で移動") { b.location == .folder(sub) && !bar.isEditing && w.firstResponder === b.list.activeView }
+            click(); type(root.path); w.makeFirstResponder(b.list.activeView)
+            check(!bar.isEditing && b.location == .folder(sub), "  別の場所へ移ると入力をやめる")
+            click(); type(root.path); editor?.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+            await wait("  入力したパスへ Enter で移動") { b.location == .folder(root) && shown().count == 4 }
+            let m = bar.menu(for: NSEvent())!; pb.clearContents(); m.performActionForItem(at: 0)
+            check(pb.string(forType: .string) == root.path, "  右クリックでアドレスのコピー")
+            m.performActionForItem(at: 1); check(editor?.selectedRange() == all, "  右クリックでアドレスの編集"); b.focusList()
+        }
         pick("a1.txt"); key(8, "c", .control); key(9, "v", .control)
         await wait("Ctrl+C/V 同じフォルダーへ複製し選択") { sel() == ["a1 - コピー.txt"] }
         key(6, "z", .control)
@@ -132,6 +165,7 @@ import ExplorerCore
     }
 }
 extension Browser {
+    var addressForTest: AddressBar { address }
     var treeTitles: [String] { let o = tree.outline; return (0..<o.numberOfRows).compactMap { (o.item(atRow: $0) as? FolderTree.Node)?.title } }
     var treeSelection: String? { (tree.outline.item(atRow: tree.outline.selectedRow) as? FolderTree.Node)?.title }
 }

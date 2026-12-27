@@ -5,7 +5,7 @@ enum FileClipboard {
     static let cutType = NSPasteboard.PasteboardType("jp.local.macexplorer.cut")
     static let changed = Notification.Name("MXClipboardChanged")
     /// MX_PASTEBOARD を指定すると、自動テストがユーザーのクリップボードに触れない
-    private static let board: NSPasteboard = ProcessInfo.processInfo.environment["MX_PASTEBOARD"].map { NSPasteboard(name: .init($0)) } ?? .general
+    static let board: NSPasteboard = ProcessInfo.processInfo.environment["MX_PASTEBOARD"].map { NSPasteboard(name: .init($0)) } ?? .general
     private static var cutCount = -1
     private static var cutSet: Set<String> = []
 

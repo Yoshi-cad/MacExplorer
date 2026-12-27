@@ -16,7 +16,8 @@ final class Browser: NSViewController, FileListHost, NSSearchFieldDelegate, NSSp
 
     let list = FileListController()
     let tree = FolderTree()
-    private let address = AddressBar(), pc = PCView(), search = NSSearchField()
+    let address = AddressBar()
+    private let pc = PCView(), search = NSSearchField()
     private let split = NSSplitView(), content = NSView(), status = NSTextField(labelWithString: ""), space = NSTextField(labelWithString: "")
     private var statusBar: NSView!
     private var preview: QLPreviewView?
